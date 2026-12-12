@@ -13,7 +13,7 @@
 :root[data-theme="dark"] { color-scheme: dark; --page-bg: #111214; --page-text: #f7f7f8; --toolbar-line: #f7f7f82a; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page-bg); color: var(--page-text); font: 16px/1.4 Geist, system-ui, sans-serif; }
-main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 18px 0 32px; }
+main { --page-gutter: 16px; width: min(1120px, calc(100% - 2 * var(--page-gutter))); margin: 0 auto; padding: 18px 0 32px; }
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 clamp(4px, 2vw, 22px) 14px; }
 .toolbar a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; font-size: 14px; }
 .static-view { padding: clamp(20px, 5vw, 46px); color: var(--page-text); }
@@ -401,7 +401,12 @@ dialog::backdrop { background: #00000066; }
   100% { opacity: 0; }
 }
 @media (max-width: 540px) {
-  .stage { height: clamp(290px, 82vw, 345px); }
+  .stage {
+    width: calc(100% + 2 * var(--page-gutter, 16px));
+    margin-inline: calc(-1 * var(--page-gutter, 16px));
+    height: auto;
+    aspect-ratio: 1;
+  }
   .pin { width: 34px; height: 34px; }
   .pin-count { min-width: 18px; height: 18px; }
   .travel-footer { padding-top: 8px; }
@@ -512,6 +517,8 @@ dialog::backdrop { background: #00000066; }
     const root = this.shadowRoot;
     const find = (selector) => root.querySelector(selector);
     const stage = find('.stage');
+    const heading = find('.travel-heading');
+    const compactLayout = matchMedia('(max-width: 540px)');
     const surface = find('.globe-surface');
     const coastline = find('.coast');
     const circles = [find('.ocean'), find('#globe-horizon circle')];
@@ -600,6 +607,7 @@ dialog::backdrop { background: #00000066; }
     let animation;
     let zoomTarget;
     let radius = 0;
+    let baseRadius = 0;
     let layoutChanged = true;
     let dragging = false;
     let suppressClick = false;
@@ -639,7 +647,7 @@ dialog::backdrop { background: #00000066; }
         zoomTarget = undefined;
       }
 
-      const nextRadius = Math.min(width * 0.45, height * 0.445) * view.zoom;
+      const nextRadius = baseRadius * view.zoom;
       if (layoutChanged || nextRadius !== radius) {
         layoutChanged = false;
         radius = nextRadius;
@@ -943,6 +951,14 @@ dialog::backdrop { background: #00000066; }
     const syncSize = () => {
       width = stage.clientWidth;
       height = stage.clientHeight;
+      baseRadius = Math.min(width * .45, height * .445);
+      if (compactLayout.matches && width && height) {
+        const { paddingLeft, paddingRight } = getComputedStyle(heading);
+        const textWidth = heading.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+        // Align the midpoint of the feathered edge (edge-mask.svg) to the text inset.
+        const maskRadiusRatio = 206 / 241.958;
+        baseRadius = Math.min(width * .49, height * .49, textWidth / (2 * maskRadiusRatio));
+      }
       layoutChanged = true;
       requestDraw();
     };
