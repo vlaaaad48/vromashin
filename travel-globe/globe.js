@@ -375,18 +375,20 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
   border: 2px solid var(--ocean-mid);
   padding: 0;
   border-radius: 50%;
-  box-shadow: 0 3px 12px #0000004a;
   background: #e9e9e9 center / cover;
   pointer-events: auto;
   touch-action: none;
   -webkit-touch-callout: none;
   transform: translate(-50%, -50%);
-  transition: filter .16s ease, box-shadow .16s ease;
 }
 .pin::after { content: ''; position: absolute; inset: -4px; }
-.pin:focus-visible { z-index: 20 !important; filter: brightness(1.18); transform: translate(-50%, -50%) scale(1.12); }
+.pin:focus-visible {
+  z-index: 20 !important;
+  outline: 2px solid var(--page-text);
+  outline-offset: 2px;
+}
 @media (hover: hover) {
-  .pin:hover { z-index: 20 !important; filter: brightness(1.13); box-shadow: 0 4px 16px #00000066; }
+  .pin:hover { z-index: 20 !important; }
 }
 .pin-count {
   position: absolute;
@@ -402,7 +404,6 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
   color: #242424;
   font-size: 11px;
   font-weight: 650;
-  box-shadow: 0 2px 6px #00000030;
 }
 .pin[hidden], .pin-count[hidden], .stage[hidden], .travel-hint[hidden] { display: none; }
 .close {
@@ -1116,9 +1117,13 @@ dialog::backdrop { background: #00000066; }
       if (zoom) animateTo({ ...view, zoom });
     }
 
-    function openPin(pin) {
+    function openPin(pin, event) {
       if (suppressClick || !pin.members.length) return;
-      if (pin.members.length === 1) { showDestination(pin); return; }
+      if (pin.members.length === 1) {
+        if (event.detail > 0) stage.focus({ preventScroll: true });
+        showDestination(pin);
+        return;
+      }
 
       if (pin.members.length === 2) {
         const [first, second] = pin.members.map(({ pin }) => pin);
@@ -1148,10 +1153,11 @@ dialog::backdrop { background: #00000066; }
         list.append(button);
       }
       content.replaceChildren(list);
+      if (event.detail > 0) stage.focus({ preventScroll: true });
       showDialog('Места рядом');
     }
 
-    pins.forEach((pin) => on(pin.button, 'click', () => openPin(pin)));
+    pins.forEach((pin) => on(pin.button, 'click', (event) => openPin(pin, event)));
 
     function rotate(dx, dy) {
       view.longitude = longitudeDelta(view.longitude - dx);
