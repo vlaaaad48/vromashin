@@ -461,15 +461,6 @@ dialog::backdrop { background: #00000066; }
   letter-spacing: -.045em;
   font-weight: 550;
 }
-dialog:has(.gallery) .dialog-head { justify-content: flex-end; }
-dialog:has(.gallery) .dialog-head h2 {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 .dialog-content {
   min-height: 0;
   padding: 0 var(--sheet-gutter) var(--sheet-gutter);
@@ -602,6 +593,10 @@ dialog:has(.gallery) .dialog-head h2 {
     align-items: center;
     min-height: 100px;
     padding: 18px 24px 18px clamp(24px, 5vw, 80px);
+  }
+  dialog:has(.gallery) .dialog-head h2 {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 500;
   }
   dialog:has(.gallery) .close {
     width: 56px;
