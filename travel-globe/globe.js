@@ -816,7 +816,6 @@ dialog::backdrop { background: #00000066; }
           : pin.name;
         if (pin.button.getAttribute('aria-label') !== label) {
           pin.button.setAttribute('aria-label', label);
-          pin.button.title = label;
           pin.count.hidden = members.length === 1;
           pin.count.textContent = members.length;
         }
