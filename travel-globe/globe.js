@@ -499,7 +499,7 @@ dialog::backdrop { background: #00000066; }
   background: color-mix(in srgb, var(--page-text) 18%, var(--globe-control));
 }
 @media (hover: hover) {
-  .close:hover:not(:focus-visible) { background: color-mix(in srgb, var(--page-text) 14%, var(--globe-panel)); }
+  dialog:not(:has(.gallery)) .close:hover:not(:focus-visible) { background: color-mix(in srgb, var(--page-text) 14%, var(--globe-panel)); }
 }
 @keyframes sheet-in {
   from { transform: translateY(100%); }
@@ -531,6 +531,7 @@ dialog::backdrop { background: #00000066; }
   dialog, dialog:has(.gallery) {
     --sheet-gutter: 20px;
     --sheet-duration: 420ms;
+    --sheet-easing: cubic-bezier(.25,.65,.3,1);
     inset: 0;
     width: 100%;
     height: 100dvh;
@@ -562,10 +563,10 @@ dialog::backdrop { background: #00000066; }
     background: var(--page-bg);
     overflow: hidden;
   }
-  dialog[open] { animation: sheet-in var(--sheet-duration) cubic-bezier(.25,.65,.3,1) backwards; }
+  dialog[open] { animation: sheet-in var(--sheet-duration) var(--sheet-easing) backwards; }
   dialog[open]::before { animation: sheet-shadow-in var(--sheet-duration) linear; }
   dialog[open][data-closing] { animation: none; }
-  dialog[open][data-closing]::backdrop { animation: sheet-backdrop-out var(--sheet-duration) ease both; }
+  dialog[open][data-closing]::backdrop { animation: sheet-backdrop-out var(--sheet-duration) var(--sheet-easing) both; }
   .dialog-head {
     position: relative;
     z-index: 1;
@@ -612,9 +613,17 @@ dialog::backdrop { background: #00000066; }
   dialog:has(.gallery) .close {
     width: 56px;
     height: 56px;
-    background: var(--theme-control-bg, var(--globe-panel));
+    background: #d3d5d9;
+    box-shadow: inset 0 1px #ffffffb8, 0 12px 32px #11111114;
+    transition: transform .18s cubic-bezier(.22,1,.36,1);
   }
-  dialog:has(.gallery) .close:focus-visible {
+  :host([data-globe-dark]) dialog:has(.gallery) .close {
+    background: var(--theme-control-bg, var(--globe-panel));
+    box-shadow: inset 0 1px #ffffff1f, 0 14px 36px #00000038;
+  }
+  dialog:has(.gallery) .close:active { transform: scale(.96); }
+  dialog:has(.gallery) .close:focus-visible,
+  :host([data-globe-dark]) dialog:has(.gallery) .close:focus-visible {
     color: var(--page-bg);
     background: var(--page-text);
   }
@@ -899,10 +908,11 @@ dialog::backdrop { background: #00000066; }
       const style = getComputedStyle(dialog);
       const start = style.transform;
       const duration = parseFloat(style.getPropertyValue('--sheet-duration'));
+      const easing = style.getPropertyValue('--sheet-easing').trim();
       dialog.setAttribute('data-closing', '');
       const animation = dialog.animate([{ transform: start }, { transform: 'translateY(100%)' }], {
         duration,
-        easing: 'cubic-bezier(.7,0,.75,.35)',
+        easing,
         fill: 'forwards'
       });
       closingAnimation = animation;
