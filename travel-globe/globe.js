@@ -339,8 +339,8 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
   overflow: hidden;
   isolation: isolate;
 }
-.globe-surface, .pin-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.globe-surface {
+.globe-surface, .pin-layer, .globe-scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.globe-scene {
   --globe-mask:
     url('${edgeMask}') center / var(--globe-diameter) var(--globe-diameter) no-repeat,
     linear-gradient(to right, transparent, #000 var(--crop-fade-x),
@@ -372,6 +372,7 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
   width: var(--globe-diameter);
   height: var(--globe-diameter);
   transform: translate(-50%, -50%);
+  pointer-events: auto;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -745,23 +746,25 @@ dialog::backdrop { background: #00000066; }
             <p>${countryCount} стран, в которых я побывал</p>
           </header>`}
           <div class="stage" tabindex="0" role="group" aria-label="Глобус путешествий"${embedded ? '' : ' aria-describedby="globe-hint"'}>
-            <svg class="globe-surface" aria-hidden="true" focusable="false">
-              <defs>
-                <radialGradient id="ocean-light" cx="34%" cy="28%" r="77%">
-                  <stop class="ocean-lit" offset="0"/>
-                  <stop class="ocean-shadow" offset="1"/>
-                </radialGradient>
-                <radialGradient id="land-light" cx=".34" cy=".28" r=".77" gradientUnits="userSpaceOnUse">
-                  <stop class="land-lit" offset="0"/>
-                  <stop class="land-shadow" offset="1"/>
-                </radialGradient>
-                <clipPath id="globe-horizon"><circle/></clipPath>
-              </defs>
-              <circle class="ocean" fill="url(#ocean-light)"/>
-              <path class="coast" fill="url(#land-light)" clip-path="url(#globe-horizon)"/>
-            </svg>
-            <div class="globe-touch"></div>
-            <div class="pin-layer"></div>
+            <div class="globe-scene">
+              <svg class="globe-surface" aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="ocean-light" cx="34%" cy="28%" r="77%">
+                    <stop class="ocean-lit" offset="0"/>
+                    <stop class="ocean-shadow" offset="1"/>
+                  </radialGradient>
+                  <radialGradient id="land-light" cx=".34" cy=".28" r=".77" gradientUnits="userSpaceOnUse">
+                    <stop class="land-lit" offset="0"/>
+                    <stop class="land-shadow" offset="1"/>
+                  </radialGradient>
+                  <clipPath id="globe-horizon"><circle/></clipPath>
+                </defs>
+                <circle class="ocean" fill="url(#ocean-light)"/>
+                <path class="coast" fill="url(#land-light)" clip-path="url(#globe-horizon)"/>
+              </svg>
+              <div class="globe-touch"></div>
+              <div class="pin-layer"></div>
+            </div>
           </div>
           ${embedded ? '' : `<footer class="travel-footer">
             <p class="travel-hint" id="globe-hint">Проведи по глобусу · Сведи или разведи два пальца для масштаба</p>
@@ -1007,11 +1010,9 @@ dialog::backdrop { background: #00000066; }
         const delta = pin.lon - view.longitude;
         const horizontal = Math.cos(pin.lat) * Math.cos(delta);
         const depth = Math.sin(pin.lat) * sin + horizontal * cos;
-        // The photos sit slightly above the surface and keep their size at the horizon.
-        const pinRadius = radius + 5;
-        const x = width / 2 + pinRadius * Math.cos(pin.lat) * Math.sin(delta);
-        const y = height / 2 - pinRadius * (Math.sin(pin.lat) * cos - horizontal * sin);
-        const horizon = clamp((depth + 0.18) / 0.27, 0, 1);
+        const x = width / 2 + radius * Math.cos(pin.lat) * Math.sin(delta);
+        const y = height / 2 - radius * (Math.sin(pin.lat) * cos - horizontal * sin);
+        const horizon = clamp(depth / 0.18, 0, 1);
         const opacity = horizon * horizon * (3 - 2 * horizon);
         return { pin, x, y, depth, opacity };
       }).filter(({ x, y, opacity }) =>
@@ -1097,6 +1098,15 @@ dialog::backdrop { background: #00000066; }
     function openPin(pin) {
       if (suppressClick || !pin.members.length) return;
       if (pin.members.length === 1) { showDestination(pin); return; }
+
+      if (pin.members.length === 2) {
+        const [first, second] = pin.members.map(({ pin }) => pin);
+        const x = Math.cos(first.lat) * Math.cos(first.lon) + Math.cos(second.lat) * Math.cos(second.lon);
+        const y = Math.cos(first.lat) * Math.sin(first.lon) + Math.cos(second.lat) * Math.sin(second.lon);
+        const z = Math.sin(first.lat) + Math.sin(second.lat);
+        animateTo({ longitude: Math.atan2(y, x), latitude: Math.atan2(z, Math.hypot(x, y)), zoom: maxZoom });
+        return;
+      }
 
       if (view.zoom < maxZoom - 0.02) {
         animateTo({
