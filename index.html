@@ -41,7 +41,19 @@
       html[data-restore-home-scroll] .scroll-header,
       @keyframes page-loader-spin { to { transform: rotate(360deg); } }
     </style>
+    <style>
+      .portfolio-travel-globe {
+        display: block;
+        width: min(800px, 100%);
+        margin: clamp(56px, 8vw, 96px) auto 0;
+        scroll-margin-top: 104px;
+        --page-gutter: 16px;
+        --travel-content-gutter: 0px;
+        --travel-heading-top: 0px;
+      }
+    </style>
     <script type="module" crossorigin src="./assets/main-D7sURaF_.js"></script>
+    <script type="module" src="./travel-globe/globe.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/analytics-BFhs4eAG.js">
     <link rel="stylesheet" crossorigin href="./assets/analytics-BgLYzuwY.css">
   </head>
@@ -217,6 +229,9 @@
             <p>Я люблю путешествовать, занимаюсь фридайвингом и&nbsp;люблю рыбалку.</p>
             <p>Дома меня ждут жена и&nbsp;кот.</p>
           </div>
+          <travel-map id="travel-globe" class="portfolio-travel-globe" embedded>
+            <noscript><a href="./travel-globe/">Мои путешествия</a></noscript>
+          </travel-map>
         </div>
       </section>
     </main>

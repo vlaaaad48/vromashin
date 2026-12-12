@@ -1,0 +1,941 @@
+import { geoOrthographic, geoPath } from './geo-projection.js';
+import { coast, detailedCoast } from './land-outline.js';
+
+const asset = (path) => new URL(path, import.meta.url).href;
+const edgeMask = asset('./edge-mask.svg');
+
+const countries = [
+  {
+    "name": "Бангладеш",
+    "places": "Дакка",
+    "photos": [],
+    "cover": "./6d6a9f5c0bf793.webp",
+    "longitude": 90.41,
+    "latitude": 23.81
+  },
+  {
+    "name": "Египет",
+    "places": "Хургада, Шарм-эш-Шейх, Каир",
+    "photos": [],
+    "cover": "./671903084e2c61.webp",
+    "longitude": 33.127,
+    "latitude": 28.407
+  },
+  {
+    "name": "Турция",
+    "places": "Каш, Калкан, Анталья",
+    "photos": [],
+    "cover": "./c52206717237c2.webp",
+    "longitude": 29.92,
+    "latitude": 36.457
+  },
+  {
+    "name": "Грузия",
+    "places": "Батуми, Тбилиси",
+    "photos": [],
+    "cover": "./6815e59569878d.webp",
+    "longitude": 43.215,
+    "latitude": 41.685
+  },
+  {
+    "name": "ОАЭ",
+    "places": "Абу-Даби, Дубай",
+    "photos": [],
+    "cover": "./df69cd4174e825.webp",
+    "longitude": 54.825,
+    "latitude": 24.825
+  },
+  {
+    "name": "Маврикий",
+    "places": "Маврикий",
+    "photos": [
+      "./5cda864bcb50d3.jpg",
+      "./9cd0ab1aec9e46.jpg",
+      "./ecc7bf0185f0dd.jpg",
+      "./8356d797ec0c03.jpg",
+      "./228b517ec430e1.jpg"
+    ],
+    "longitude": 57.55,
+    "latitude": -20.3
+  },
+  {
+    "name": "Беларусь",
+    "places": "Минск",
+    "photos": [],
+    "cover": "./0c3d1e7aae4a4f.webp",
+    "longitude": 27.56,
+    "latitude": 53.9
+  },
+  {
+    "name": "Мальдивы",
+    "places": "Атолл Раа",
+    "photos": [],
+    "cover": "./8d9753a4f30e79.webp",
+    "longitude": 73.0,
+    "latitude": 5.6
+  },
+  {
+    "name": "Китай",
+    "places": "Санья, Шанхай, Пекин, Ханчжоу",
+    "photos": [],
+    "cover": "./8ef6fbc09cb139.webp",
+    "longitude": 116.882,
+    "latitude": 29.913
+  },
+  {
+    "name": "Иордания",
+    "places": "Акаба, Петра",
+    "photos": [],
+    "cover": "./0ef0cfdbd4c92f.webp",
+    "longitude": 35.22,
+    "latitude": 29.93
+  }
+];
+
+const captions = [
+  'Маврикий — остров, который хочется рассматривать без спешки',
+  'Маленькие открытия по дороге',
+  'Тропическая природа и совсем другой ритм жизни',
+  'Моменты, которые хочется сохранить',
+  'Ещё один день среди зелени и океана'
+];
+
+const radians = Math.PI / 180;
+const viewStart = { longitude: 61 * radians, latitude: 22 * radians, zoom: 1 };
+const zoomStops = [1, 1.45, 2.05, 2.8, 3.8, 5.2];
+const maxZoom = zoomStops.at(-1);
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const longitudeDelta = (value) => Math.atan2(Math.sin(value), Math.cos(value));
+
+function groupPins(points, minimumGap) {
+  const groups = [];
+
+  for (const point of points.sort((a, b) => b.depth - a.depth)) {
+    const group = groups.find(({ anchor }) =>
+      Math.hypot(anchor.x - point.x, anchor.y - point.y) < minimumGap
+    );
+    if (group) group.members.push(point);
+    else groups.push({ anchor: point, members: [point] });
+  }
+  return groups;
+}
+
+class TravelMap extends HTMLElement {
+  connectedCallback() {
+    if (!this.shadowRoot) {
+      const heading = this.hasAttribute('embedded') ? 'h3' : 'h2';
+      this.attachShadow({ mode: 'open' });
+      this.shadowRoot.innerHTML = `
+        <style>
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: var(--page-text, #171a20);
+  font: inherit;
+  text-align: left;
+  --travel-gutter: var(--travel-content-gutter, clamp(20px, 5vw, 48px));
+  --ocean-mid: #a7a7a7;
+  --globe-panel: #ebebeb;
+  --globe-control: #efefef;
+  --globe-muted: #5b5b5b;
+  --globe-line: #1111111f;
+}
+:host([data-globe-dark]) {
+  --ocean-mid: #303030;
+  --globe-panel: #202020;
+  --globe-control: #292929;
+  --globe-muted: #aaa;
+  --globe-line: #ffffff24;
+}
+*, *::before, *::after { box-sizing: border-box; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content:focus { outline: none; }
+.travel-card:has(.stage:focus-visible) .travel-hint { color: var(--page-text); font-weight: 600; }
+.travel-card {
+  position: relative;
+  isolation: isolate;
+}
+.travel-heading { padding: var(--travel-heading-top, clamp(24px, 5vw, 46px)) var(--travel-gutter) 0; }
+.travel-heading :is(h2, h3) {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 500;
+  letter-spacing: -.055em;
+  line-height: 1.04;
+}
+.travel-heading p, .travel-hint { color: var(--globe-muted); margin: 10px 0 0; }
+.travel-heading p { font-size: 15px; }
+.stage {
+  --globe-diameter: 0px;
+  position: relative;
+  height: clamp(320px, 51vw, 560px);
+  overflow: hidden;
+  isolation: isolate;
+}
+.globe-surface, .pin-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.globe-surface {
+  -webkit-mask: url('${edgeMask}') center / var(--globe-diameter) var(--globe-diameter) no-repeat;
+  mask: url('${edgeMask}') center / var(--globe-diameter) var(--globe-diameter) no-repeat;
+}
+
+.ocean-lit { stop-color: #bcbcbc; }
+.ocean-shadow { stop-color: #929292; }
+.land-lit { stop-color: #eeeeee; }
+.land-shadow { stop-color: #cecece; }
+:host([data-globe-dark]) .ocean-lit { stop-color: #3b3b3b; }
+:host([data-globe-dark]) .ocean-shadow { stop-color: #212121; }
+:host([data-globe-dark]) .land-lit { stop-color: #818181; }
+:host([data-globe-dark]) .land-shadow { stop-color: #585858; }
+.globe-touch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--globe-diameter);
+  height: var(--globe-diameter);
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+.stage.is-dragging .globe-touch, .stage.is-dragging .pin { cursor: grabbing; }
+.pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 2px solid var(--ocean-mid);
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 3px 12px #0000004a;
+  background: #e9e9e9 center / cover;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  transform: translate(-50%, -50%);
+  transition: filter .16s ease, box-shadow .16s ease;
+}
+.pin::after { content: ''; position: absolute; inset: -4px; }
+.pin:focus-visible { z-index: 20 !important; filter: brightness(1.18); transform: translate(-50%, -50%) scale(1.12); }
+@media (hover: hover) {
+  .pin:hover { z-index: 20 !important; filter: brightness(1.13); box-shadow: 0 4px 16px #00000066; }
+}
+.pin-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 50%;
+  background: #fff;
+  color: #242424;
+  font-size: 11px;
+  font-weight: 650;
+  box-shadow: 0 2px 6px #00000030;
+}
+.pin[hidden], .pin-count[hidden], .stage[hidden], .travel-hint[hidden] { display: none; }
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--globe-panel);
+}
+.close svg { width: 20px; height: 20px; }
+.travel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 12px var(--travel-gutter) clamp(20px, 4vw, 32px);
+}
+.travel-hint { margin: 0; font-size: 13px; }
+.country-select {
+  min-height: 40px;
+  padding: 5px 12px;
+  border: 1px solid var(--globe-line);
+  border-radius: 12px;
+  background: var(--globe-control);
+  cursor: pointer;
+  font-size: 14px;
+}
+dialog {
+  --sheet-gutter: clamp(20px, 4vw, 32px);
+  width: min(460px, calc(100% - 32px));
+  max-height: min(85dvh, 780px);
+  border: 0;
+  border-radius: 24px;
+  padding: 0;
+  background: var(--page-bg, #fff);
+  color: inherit;
+  box-shadow: 0 24px 80px #00000040;
+  overflow: hidden;
+}
+dialog[open] { display: flex; flex-direction: column; }
+.sheet-panel { display: contents; }
+dialog:has(.gallery) { width: min(760px, calc(100% - 32px)); }
+dialog::backdrop { background: #00000066; }
+.dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex: none;
+  gap: 12px;
+  padding: 18px var(--sheet-gutter) 10px;
+}
+.dialog-head h2 {
+  align-self: center;
+  margin: 0;
+  font-size: clamp(27px, 4vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -.045em;
+  font-weight: 550;
+}
+.dialog-content {
+  min-height: 0;
+  padding: 0 var(--sheet-gutter) var(--sheet-gutter);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dialog-content > p {
+  margin: 0;
+  color: var(--globe-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.dialog-content > p + .gallery { margin-top: 16px; }
+.gallery figure { margin: 0; min-width: 0; }
+.gallery img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 14px;
+  background: var(--globe-panel);
+}
+.gallery figcaption { margin-top: 8px; color: var(--globe-muted); font-size: 13px; line-height: 1.4; }
+.cluster-list { display: grid; gap: 8px; margin-top: 6px; }
+.cluster-list button { text-align: left; padding: 12px 16px; border-radius: 12px; background: var(--globe-panel); border: 1px solid var(--globe-line); }
+.close:focus-visible, .cluster-list button:focus-visible {
+  color: var(--page-bg);
+  background: var(--page-text);
+}
+.country-select:focus-visible {
+  background: color-mix(in srgb, var(--page-text) 18%, var(--globe-control));
+}
+@media (hover: hover) {
+  .close:hover:not(:focus-visible) { background: color-mix(in srgb, var(--page-text) 14%, var(--globe-panel)); }
+}
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes sheet-shadow-in {
+  0%, 74% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (max-width: 540px) {
+  .stage {
+    width: calc(100% + 2 * var(--page-gutter, 16px));
+    margin-inline: calc(-1 * var(--page-gutter, 16px));
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .pin { width: 34px; height: 34px; }
+  .pin-count { min-width: 18px; height: 18px; }
+  .travel-footer { padding-top: 8px; }
+  dialog, dialog:has(.gallery) {
+    --sheet-gutter: 20px;
+    --sheet-duration: 420ms;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 24px 24px 0 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+  dialog::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 -14px 36px #00000040, 0 -3px 12px #00000020;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .sheet-panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+    border-radius: inherit;
+    background: var(--page-bg);
+    overflow: hidden;
+  }
+  dialog[open] { animation: sheet-in var(--sheet-duration) cubic-bezier(.25,.65,.3,1) backwards; }
+  dialog[open]::before { animation: sheet-shadow-in var(--sheet-duration) linear; }
+  .dialog-head {
+    position: relative;
+    z-index: 1;
+    padding-top: calc(15px + env(safe-area-inset-top));
+    padding-inline: max(var(--sheet-gutter), env(safe-area-inset-left))
+                    max(var(--sheet-gutter), env(safe-area-inset-right));
+    background: var(--page-bg);
+    box-shadow: 0 7px 12px -12px #00000050;
+  }
+  .dialog-content {
+    flex: 1;
+    padding-inline: max(var(--sheet-gutter), env(safe-area-inset-left))
+                    max(var(--sheet-gutter), env(safe-area-inset-right));
+    padding-bottom: max(24px, calc(12px + env(safe-area-inset-bottom)));
+  }
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+        <section class="travel-card" aria-labelledby="travel-heading">
+          <header class="travel-heading">
+            <${heading} id="travel-heading">Мои путешествия</${heading}>
+            <p>${countries.length} стран, в которых я побывал</p>
+          </header>
+          <div class="stage" tabindex="0" role="group" aria-label="Глобус путешествий" aria-describedby="globe-hint">
+            <svg class="globe-surface" aria-hidden="true" focusable="false">
+              <defs>
+                <radialGradient id="ocean-light" cx="34%" cy="28%" r="77%">
+                  <stop class="ocean-lit" offset="0"/>
+                  <stop class="ocean-shadow" offset="1"/>
+                </radialGradient>
+                <radialGradient id="land-light" cx=".34" cy=".28" r=".77" gradientUnits="userSpaceOnUse">
+                  <stop class="land-lit" offset="0"/>
+                  <stop class="land-shadow" offset="1"/>
+                </radialGradient>
+                <clipPath id="globe-horizon"><circle/></clipPath>
+              </defs>
+              <circle class="ocean" fill="url(#ocean-light)"/>
+              <path class="coast" fill="url(#land-light)" clip-path="url(#globe-horizon)"/>
+            </svg>
+            <div class="globe-touch"></div>
+            <div class="pin-layer"></div>
+          </div>
+          <footer class="travel-footer">
+            <p class="travel-hint" id="globe-hint">Проведи по глобусу · Сведи или разведи два пальца для масштаба</p>
+            <select class="country-select" aria-label="Выбрать страну">
+              <option value="">Все страны</option>
+            </select>
+          </footer>
+        </section>
+        <dialog aria-labelledby="travel-dialog-title">
+          <div class="sheet-panel">
+            <div class="dialog-head">
+              <h2 id="travel-dialog-title" tabindex="-1" autofocus></h2>
+              <button type="button" class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="dialog-content"></div>
+          </div>
+        </dialog>`;
+    }
+    this.setup();
+  }
+
+  disconnectedCallback() { this.cleanup?.(); }
+
+  setup() {
+    const root = this.shadowRoot;
+    const find = (selector) => root.querySelector(selector);
+    const stage = find('.stage');
+    const heading = find('.travel-heading');
+    const compactLayout = matchMedia('(max-width: 540px)');
+    const surface = find('.globe-surface');
+    const coastline = find('.coast');
+    const circles = [find('.ocean'), find('#globe-horizon circle')];
+    const landLight = find('#land-light');
+    const projection = geoOrthographic().clipAngle(90).precision(0.65);
+    const path = geoPath(projection).digits(1);
+    const touch = find('.globe-touch');
+    const layer = find('.pin-layer');
+    const select = find('select');
+    const dialog = find('dialog');
+    const content = find('.dialog-content');
+    const dialogTitle = find('#travel-dialog-title');
+    const close = find('.close');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const events = new AbortController();
+    const on = (target, type, listener, options = {}) =>
+      target.addEventListener(type, listener, { ...options, signal: events.signal });
+    let focusBeforeDialog;
+    let previousOverflow;
+
+    select.replaceChildren(new Option('Все страны', ''));
+    [...countries].sort((a, b) => a.name.localeCompare(b.name, 'ru')).forEach((country) => {
+      select.add(new Option(country.name, String(countries.indexOf(country))));
+    });
+
+    function showDialog(title) {
+      dialogTitle.textContent = title;
+      if (!dialog.open) {
+        focusBeforeDialog = root.activeElement;
+        previousOverflow = document.body.style.overflow;
+        dialog.showModal();
+        document.body.style.overflow = 'hidden';
+      }
+      content.scrollTop = 0;
+      dialogTitle.focus({ preventScroll: true });
+    }
+
+    function showCountry(country) {
+      content.replaceChildren();
+      if (country.places !== country.name) {
+        const places = document.createElement('p');
+        places.textContent = country.places;
+        content.append(places);
+      }
+      if (country.photos.length) {
+        const gallery = document.createElement('div');
+        gallery.className = 'gallery';
+        country.photos.forEach((url, index) => {
+          const figure = document.createElement('figure');
+          const image = new Image();
+          const caption = document.createElement('figcaption');
+          image.alt = `${country.name}, фото ${index + 1}`;
+          image.src = asset(url);
+          caption.textContent = captions[index];
+          figure.append(image, caption);
+          gallery.append(figure);
+        });
+        content.append(gallery);
+      }
+      showDialog(country.name);
+    }
+
+    on(select, 'change', () => {
+      if (select.value === '') return;
+      showCountry(countries[Number(select.value)]);
+      select.value = '';
+    });
+    on(close, 'click', () => dialog.close());
+    on(dialog, 'click', (event) => {
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    });
+    on(dialog, 'close', () => {
+      document.body.style.overflow = previousOverflow;
+      const target = focusBeforeDialog?.isConnected && !focusBeforeDialog.hidden ? focusBeforeDialog : select;
+      target.focus({ preventScroll: true });
+    });
+
+    const view = { ...viewStart };
+    const fingers = new Map();
+    let mouse;
+    let detailTimer;
+    let frame = 0;
+    let animation;
+    let zoomTarget;
+    let radius = 0;
+    let baseRadius = 0;
+    let layoutChanged = true;
+    let dragging = false;
+    let suppressClick = false;
+    let pinch;
+    let velocity = { x: 0, y: 0 };
+    let width = 0;
+    let height = 0;
+
+    const pins = countries.map((country) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pin';
+      button.hidden = true;
+      button.style.backgroundImage = `url("${asset(country.cover || country.photos[0])}")`;
+      const count = document.createElement('span');
+      count.className = 'pin-count';
+      count.setAttribute('aria-hidden', 'true');
+      button.append(count);
+      layer.append(button);
+      return {
+        ...country, button, count,
+        lon: country.longitude * radians,
+        lat: country.latitude * radians,
+        members: []
+      };
+    });
+
+    function requestDraw() {
+      if (!frame) frame = requestAnimationFrame(draw);
+    }
+
+    function draw(now) {
+      frame = 0;
+      if (!width || !height) return;
+      if (animation && !animation(now)) {
+        animation = null;
+        zoomTarget = undefined;
+      }
+
+      const nextRadius = baseRadius * view.zoom;
+      if (layoutChanged || nextRadius !== radius) {
+        layoutChanged = false;
+        radius = nextRadius;
+        stage.style.setProperty('--globe-diameter', `${radius * 2}px`);
+        surface.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        for (const circle of circles) {
+          circle.setAttribute('cx', width / 2);
+          circle.setAttribute('cy', height / 2);
+          circle.setAttribute('r', radius);
+        }
+        landLight.setAttribute('gradientTransform',
+          `translate(${width / 2 - radius} ${height / 2 - radius}) scale(${radius * 2})`);
+        projection.translate([width / 2, height / 2]).scale(radius).clipExtent([[0, 0], [width, height]]);
+      }
+      projection.rotate([-view.longitude / radians, -view.latitude / radians]);
+      clearTimeout(detailTimer);
+      const moving = dragging || Boolean(animation);
+      coastline.setAttribute('d', path(moving ? coast : detailedCoast) ?? '');
+      if (moving) {
+        detailTimer = setTimeout(() => {
+          coastline.setAttribute('d', path(detailedCoast) ?? '');
+        }, 120);
+      }
+
+      const cos = Math.cos(view.latitude);
+      const sin = Math.sin(view.latitude);
+      const points = pins.map((pin) => {
+        const delta = pin.lon - view.longitude;
+        const horizontal = Math.cos(pin.lat) * Math.cos(delta);
+        const depth = Math.sin(pin.lat) * sin + horizontal * cos;
+        // The photos sit slightly above the surface and keep their size at the horizon.
+        const pinRadius = radius + 5;
+        const x = width / 2 + pinRadius * Math.cos(pin.lat) * Math.sin(delta);
+        const y = height / 2 - pinRadius * (Math.sin(pin.lat) * cos - horizontal * sin);
+        const horizon = clamp((depth + 0.18) / 0.27, 0, 1);
+        const opacity = horizon * horizon * (3 - 2 * horizon);
+        return { pin, x, y, depth, opacity };
+      }).filter(({ x, y, opacity }) =>
+        opacity > 0 && x > -32 && x < width + 32 && y > -32 && y < height + 32
+      );
+
+      const groups = groupPins(points, width <= 540 ? 37 : 48);
+      const visible = new Set();
+      for (const { anchor, members } of groups) {
+        const { pin, x, y, depth, opacity } = anchor;
+        const label = members.length > 1
+          ? `${members.length} страны: ${members.map(({ pin }) => pin.name).join(', ')}`
+          : pin.name;
+        if (pin.button.getAttribute('aria-label') !== label) {
+          pin.button.setAttribute('aria-label', label);
+          pin.button.title = label;
+          pin.count.hidden = members.length === 1;
+          pin.count.textContent = members.length;
+        }
+        pin.members = members;
+        pin.button.hidden = false;
+        pin.button.style.left = `${x}px`;
+        pin.button.style.top = `${y}px`;
+        pin.button.style.opacity = opacity;
+        pin.button.style.zIndex = Math.round((depth + 0.2) * 10);
+        const interactive = opacity >= 0.3 && x > 0 && x < width && y > 0 && y < height;
+        pin.button.tabIndex = interactive ? 0 : -1;
+        pin.button.style.pointerEvents = interactive ? 'auto' : 'none';
+        if (!interactive && root.activeElement === pin.button) stage.focus({ preventScroll: true });
+        visible.add(pin);
+      }
+      for (const pin of pins) {
+        if (visible.has(pin) || pin.button.hidden) continue;
+        if (root.activeElement === pin.button) stage.focus({ preventScroll: true });
+        pin.button.hidden = true;
+      }
+      if (animation) requestDraw();
+    }
+
+    function animateTo(destination) {
+      animation = null;
+      zoomTarget = undefined;
+      if (reducedMotion.matches) {
+        Object.assign(view, destination);
+      } else {
+        zoomTarget = destination.zoom;
+        const from = { ...view };
+        const distance = longitudeDelta(destination.longitude - from.longitude);
+        const started = performance.now();
+        animation = (now) => {
+          const progress = clamp((now - started) / 470, 0, 1);
+          const ease = 1 - (1 - progress) ** 3;
+          view.longitude = longitudeDelta(from.longitude + distance * ease);
+          view.latitude = from.latitude + (destination.latitude - from.latitude) * ease;
+          view.zoom = from.zoom * (destination.zoom / from.zoom) ** ease;
+          return progress < 1;
+        };
+      }
+      requestDraw();
+    }
+
+    function stepZoom(direction) {
+      const options = direction > 0 ? zoomStops : [...zoomStops].reverse();
+      const zoom = options.find((stop) => (stop - (zoomTarget ?? view.zoom)) * direction > 0.02);
+      if (zoom) animateTo({ ...view, zoom });
+    }
+
+    function openPin(pin) {
+      if (suppressClick || !pin.members.length) return;
+      if (pin.members.length === 1) { showCountry(pin); return; }
+
+      if (view.zoom < maxZoom - 0.02) {
+        animateTo({
+          longitude: pin.lon,
+          latitude: pin.lat,
+          zoom: Math.min(maxZoom, view.zoom * 1.65)
+        });
+        return;
+      }
+
+      const list = document.createElement('div');
+      list.className = 'cluster-list';
+      for (const { pin: member } of pin.members) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = member.name;
+        button.onclick = () => showCountry(member);
+        list.append(button);
+      }
+      content.replaceChildren(list);
+      showDialog('Страны рядом');
+    }
+
+    pins.forEach((pin) => on(pin.button, 'click', () => openPin(pin)));
+
+    function rotate(dx, dy) {
+      view.longitude = longitudeDelta(view.longitude - dx);
+      view.latitude = clamp(view.latitude + dy, -Math.PI / 2 + 0.01, Math.PI / 2 - 0.01);
+      requestDraw();
+    }
+
+    on(stage, 'keydown', (event) => {
+      if (event.target !== stage) return;
+      const turns = { ArrowLeft: [-0.16, 0], ArrowRight: [0.16, 0], ArrowUp: [0, -0.16], ArrowDown: [0, 0.16] };
+      if (event.key in turns) {
+        animation = null;
+        zoomTarget = undefined;
+        rotate(...turns[event.key]);
+      } else if (['+', '='].includes(event.key)) stepZoom(1);
+      else if (event.key === '-') stepZoom(-1);
+      else if (event.key === 'Home') animateTo(viewStart);
+      else return;
+      event.preventDefault();
+    });
+
+    on(stage, 'wheel', (event) => {
+      if (!(event.ctrlKey || event.metaKey) || (event.target !== touch && !event.target.closest('.pin'))) return;
+      event.preventDefault();
+      animation = null;
+      zoomTarget = undefined;
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1);
+      view.zoom = clamp(view.zoom * Math.exp(-delta * 0.008), 1, maxZoom);
+      requestDraw();
+    }, { passive: false });
+
+    const point = (contact, time) => ({ x: contact.clientX, y: contact.clientY, time });
+    const onGlobe = (target) => target === touch || Boolean(target.closest('.pin'));
+
+    function beginInteraction() {
+      animation = null;
+      zoomTarget = undefined;
+      suppressClick = false;
+      velocity = { x: 0, y: 0 };
+    }
+
+    function startDrag() {
+      dragging = true;
+      suppressClick = true;
+      stage.classList.add('is-dragging');
+    }
+
+    function moveGlobe(previous, current) {
+      const dt = Math.max(12, current.time - previous.time);
+      const sensitivity = Math.max(1, radius * 0.88);
+      const x = (current.x - previous.x) / sensitivity;
+      const y = (current.y - previous.y) / sensitivity;
+      velocity.x = clamp(x / dt, -0.0038, 0.0038);
+      velocity.y = clamp(y / dt, -0.0038, 0.0038);
+      rotate(x, y);
+    }
+
+    function finishInteraction(previous, time, fling) {
+      stage.classList.remove('is-dragging');
+      if (dragging && fling && time - previous.time < 75 &&
+          !reducedMotion.matches && Math.hypot(velocity.x, velocity.y) > 0.00015) {
+        let last = performance.now();
+        animation = (now) => {
+          const elapsed = clamp(now - last, 0, 33);
+          last = now;
+          rotate(velocity.x * elapsed, velocity.y * elapsed);
+          const damping = Math.exp(-elapsed / 105);
+          velocity.x *= damping;
+          velocity.y *= damping;
+          return Math.hypot(velocity.x, velocity.y) > 0.00007;
+        };
+        requestDraw();
+      }
+      dragging = false;
+    }
+
+    on(stage, 'pointerdown', (event) => {
+      if (event.pointerType === 'touch' || event.button !== 0 || !onGlobe(event.target)) return;
+      beginInteraction();
+      mouse = { id: event.pointerId, point: point(event, event.timeStamp) };
+    });
+
+    on(stage, 'pointermove', (event) => {
+      if (event.pointerId !== mouse?.id) return;
+      const next = point(event, event.timeStamp);
+      if (!dragging && Math.hypot(next.x - mouse.point.x, next.y - mouse.point.y) < 3) return;
+      if (!dragging) {
+        startDrag();
+        stage.setPointerCapture(event.pointerId);
+      }
+      moveGlobe(mouse.point, next);
+      mouse.point = next;
+    });
+
+    function endMouse(event) {
+      if (event.pointerId !== mouse?.id) return;
+      finishInteraction(mouse.point, event.timeStamp, event.type === 'pointerup');
+      mouse = null;
+    }
+
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) on(stage, type, endMouse);
+    on(stage, 'pointerleave', (event) => {
+      if (!dragging) endMouse(event);
+    });
+
+    const touchDistance = () => {
+      const [a, b] = fingers.values();
+      return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+    };
+
+    // Handle touch events directly so WebKit doesn't need to recognize a
+    // pointer drag before the globe starts following the finger.
+    on(stage, 'touchstart', (event) => {
+      if (!onGlobe(event.target) && !fingers.size) return;
+      if (!fingers.size) beginInteraction();
+      for (const finger of event.changedTouches) {
+        if (fingers.size < 2) fingers.set(finger.identifier, point(finger, event.timeStamp));
+      }
+      if (fingers.size === 2 && !pinch) {
+        pinch = { distance: touchDistance(), zoom: view.zoom };
+        startDrag();
+        if (event.cancelable) event.preventDefault();
+      }
+    }, { passive: false });
+
+    on(stage, 'touchmove', (event) => {
+      for (const finger of event.changedTouches) {
+        const previous = fingers.get(finger.identifier);
+        if (!previous) continue;
+        const next = point(finger, event.timeStamp);
+        if (previous.x === next.x && previous.y === next.y) continue;
+        if (!dragging) startDrag();
+        if (event.cancelable) event.preventDefault();
+        fingers.set(finger.identifier, next);
+        if (!pinch) moveGlobe(previous, next);
+      }
+      if (pinch) {
+        view.zoom = clamp(pinch.zoom * touchDistance() / pinch.distance, 1, maxZoom);
+        requestDraw();
+      }
+    }, { passive: false });
+
+    function endTouch(event) {
+      let last;
+      for (const finger of event.changedTouches) {
+        const previous = fingers.get(finger.identifier);
+        if (!previous) continue;
+        last = previous;
+        fingers.delete(finger.identifier);
+      }
+      if (!last) return;
+      const wasPinching = Boolean(pinch);
+      if (wasPinching && fingers.size < 2) {
+        pinch = null;
+        velocity = { x: 0, y: 0 };
+      }
+      if (dragging && event.cancelable) event.preventDefault();
+      if (!fingers.size) finishInteraction(last, event.timeStamp, event.type === 'touchend' && !wasPinching);
+    }
+
+    on(stage, 'touchend', endTouch, { passive: false });
+    on(stage, 'touchcancel', endTouch);
+    on(stage, 'click', (event) => {
+      if (!suppressClick) return;
+      suppressClick = false;
+      if (event.detail === 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+    }, { capture: true });
+    on(stage, 'dragstart', (event) => event.preventDefault());
+
+    const syncSize = () => {
+      width = stage.clientWidth;
+      height = stage.clientHeight;
+      baseRadius = Math.min(width * .45, height * .445);
+      if (compactLayout.matches && width && height) {
+        const { paddingLeft, paddingRight } = getComputedStyle(heading);
+        const textWidth = heading.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+        // Align the midpoint of the feathered edge (edge-mask.svg) to the text inset.
+        const maskRadiusRatio = 206 / 241.958;
+        baseRadius = Math.min(width * .49, height * .49, textWidth / (2 * maskRadiusRatio));
+      }
+      layoutChanged = true;
+      requestDraw();
+    };
+    const syncTheme = () => {
+      this.toggleAttribute('data-globe-dark', document.documentElement.dataset.theme === 'dark');
+    };
+
+    const resize = new ResizeObserver(syncSize);
+    const theme = new MutationObserver(syncTheme);
+    resize.observe(stage);
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    syncTheme();
+
+    this.cleanup = () => {
+      events.abort();
+      resize.disconnect();
+      theme.disconnect();
+      cancelAnimationFrame(frame);
+      clearTimeout(detailTimer);
+      if (dialog.open) {
+        dialog.close();
+        document.body.style.overflow = previousOverflow;
+      }
+    };
+  }
+}
+
+customElements.define('travel-map', TravelMap);
