@@ -8,7 +8,20 @@ const countries = [
   {
     "name": "Бангладеш",
     "places": "Дакка",
-    "photos": [],
+    "photos": [
+      "./photos/bangladesh/01.webp",
+      "./photos/bangladesh/02.webp",
+      "./photos/bangladesh/03.webp",
+      "./photos/bangladesh/04.webp",
+      "./photos/bangladesh/05.webp",
+      "./photos/bangladesh/06.webp",
+      "./photos/bangladesh/07.webp",
+      "./photos/bangladesh/08.webp",
+      "./photos/bangladesh/09.webp",
+      "./photos/bangladesh/10.webp",
+      "./photos/bangladesh/11.webp",
+      "./photos/bangladesh/12.webp"
+    ],
     "cover": "./6d6a9f5c0bf793.webp",
     "longitude": 90.41,
     "latitude": 23.81
@@ -16,7 +29,17 @@ const countries = [
   {
     "name": "Египет",
     "places": "Хургада, Шарм-эш-Шейх, Каир",
-    "photos": [],
+    "photos": [
+      "./photos/egypt/01.webp",
+      "./photos/egypt/02.webp",
+      "./photos/egypt/03.webp",
+      "./photos/egypt/04.webp",
+      "./photos/egypt/05.webp",
+      "./photos/egypt/06.webp",
+      "./photos/egypt/07.webp",
+      "./photos/egypt/08.webp",
+      "./photos/egypt/09.webp"
+    ],
     "cover": "./671903084e2c61.webp",
     "longitude": 33.127,
     "latitude": 28.407
@@ -24,7 +47,18 @@ const countries = [
   {
     "name": "Турция",
     "places": "Каш, Калкан, Анталья",
-    "photos": [],
+    "photos": [
+      "./photos/turkey/01.webp",
+      "./photos/turkey/02.webp",
+      "./photos/turkey/03.webp",
+      "./photos/turkey/04.webp",
+      "./photos/turkey/05.webp",
+      "./photos/turkey/06.webp",
+      "./photos/turkey/07.webp",
+      "./photos/turkey/08.webp",
+      "./photos/turkey/09.webp",
+      "./photos/turkey/10.webp"
+    ],
     "cover": "./c52206717237c2.webp",
     "longitude": 29.92,
     "latitude": 36.457
@@ -32,7 +66,24 @@ const countries = [
   {
     "name": "Грузия",
     "places": "Батуми, Тбилиси",
-    "photos": [],
+    "photos": [
+      "./photos/georgia/01.webp",
+      "./photos/georgia/02.webp",
+      "./photos/georgia/03.webp",
+      "./photos/georgia/04.webp",
+      "./photos/georgia/05.webp",
+      "./photos/georgia/06.webp",
+      "./photos/georgia/07.webp",
+      "./photos/georgia/08.webp",
+      "./photos/georgia/09.webp",
+      "./photos/georgia/10.webp",
+      "./photos/georgia/11.webp",
+      "./photos/georgia/12.webp",
+      "./photos/georgia/13.webp",
+      "./photos/georgia/14.webp",
+      "./photos/georgia/15.webp",
+      "./photos/georgia/16.webp"
+    ],
     "cover": "./6815e59569878d.webp",
     "longitude": 43.215,
     "latitude": 41.685
@@ -40,7 +91,23 @@ const countries = [
   {
     "name": "ОАЭ",
     "places": "Абу-Даби, Дубай",
-    "photos": [],
+    "photos": [
+      "./photos/uae/01.webp",
+      "./photos/uae/02.webp",
+      "./photos/uae/03.webp",
+      "./photos/uae/04.webp",
+      "./photos/uae/05.webp",
+      "./photos/uae/06.webp",
+      "./photos/uae/07.webp",
+      "./photos/uae/08.webp",
+      "./photos/uae/09.webp",
+      "./photos/uae/10.webp",
+      "./photos/uae/11.webp",
+      "./photos/uae/12.webp",
+      "./photos/uae/13.webp",
+      "./photos/uae/14.webp",
+      "./photos/uae/15.webp"
+    ],
     "cover": "./df69cd4174e825.webp",
     "longitude": 54.825,
     "latitude": 24.825
@@ -49,19 +116,41 @@ const countries = [
     "name": "Маврикий",
     "places": "Маврикий",
     "photos": [
-      "./5cda864bcb50d3.jpg",
-      "./9cd0ab1aec9e46.jpg",
-      "./ecc7bf0185f0dd.jpg",
-      "./8356d797ec0c03.jpg",
-      "./228b517ec430e1.jpg"
+      "./photos/mauritius/01.webp",
+      "./photos/mauritius/02.webp",
+      "./photos/mauritius/03.webp",
+      "./photos/mauritius/04.webp",
+      "./photos/mauritius/05.webp",
+      "./photos/mauritius/06.webp",
+      "./photos/mauritius/07.webp",
+      "./photos/mauritius/08.webp",
+      "./photos/mauritius/09.webp",
+      "./photos/mauritius/10.webp",
+      "./photos/mauritius/11.webp",
+      "./photos/mauritius/12.webp",
+      "./photos/mauritius/13.webp",
+      "./photos/mauritius/14.webp",
+      "./photos/mauritius/15.webp"
     ],
     "longitude": 57.55,
-    "latitude": -20.3
+    "latitude": -20.3,
+    "cover": "./photos/mauritius/cover.webp"
   },
   {
     "name": "Беларусь",
     "places": "Минск",
-    "photos": [],
+    "photos": [
+      "./photos/belarus/01.webp",
+      "./photos/belarus/02.webp",
+      "./photos/belarus/03.webp",
+      "./photos/belarus/04.webp",
+      "./photos/belarus/05.webp",
+      "./photos/belarus/06.webp",
+      "./photos/belarus/07.webp",
+      "./photos/belarus/08.webp",
+      "./photos/belarus/09.webp",
+      "./photos/belarus/10.webp"
+    ],
     "cover": "./0c3d1e7aae4a4f.webp",
     "longitude": 27.56,
     "latitude": 53.9
@@ -69,7 +158,15 @@ const countries = [
   {
     "name": "Мальдивы",
     "places": "Атолл Раа",
-    "photos": [],
+    "photos": [
+      "./photos/maldives/01.webp",
+      "./photos/maldives/02.webp",
+      "./photos/maldives/03.webp",
+      "./photos/maldives/04.webp",
+      "./photos/maldives/05.webp",
+      "./photos/maldives/06.webp",
+      "./photos/maldives/07.webp"
+    ],
     "cover": "./8d9753a4f30e79.webp",
     "longitude": 73.0,
     "latitude": 5.6
@@ -77,27 +174,84 @@ const countries = [
   {
     "name": "Китай",
     "places": "Санья, Шанхай, Пекин, Ханчжоу",
-    "photos": [],
     "cover": "./8ef6fbc09cb139.webp",
     "longitude": 116.882,
-    "latitude": 29.913
+    "latitude": 29.913,
+    "albums": [
+      {
+        "name": "Пекин",
+        "photos": [
+          "./photos/china/beijing/01.webp",
+          "./photos/china/beijing/02.webp",
+          "./photos/china/beijing/03.webp",
+          "./photos/china/beijing/04.webp",
+          "./photos/china/beijing/05.webp",
+          "./photos/china/beijing/06.webp",
+          "./photos/china/beijing/07.webp",
+          "./photos/china/beijing/08.webp",
+          "./photos/china/beijing/09.webp",
+          "./photos/china/beijing/10.webp",
+          "./photos/china/beijing/11.webp",
+          "./photos/china/beijing/12.webp",
+          "./photos/china/beijing/13.webp",
+          "./photos/china/beijing/14.webp"
+        ]
+      },
+      {
+        "name": "Хайнань",
+        "photos": [
+          "./photos/china/hainan/01.webp",
+          "./photos/china/hainan/02.webp",
+          "./photos/china/hainan/03.webp",
+          "./photos/china/hainan/04.webp",
+          "./photos/china/hainan/05.webp"
+        ]
+      },
+      {
+        "name": "Шанхай",
+        "photos": [
+          "./photos/china/shanghai/01.webp",
+          "./photos/china/shanghai/02.webp",
+          "./photos/china/shanghai/03.webp",
+          "./photos/china/shanghai/04.webp",
+          "./photos/china/shanghai/05.webp",
+          "./photos/china/shanghai/06.webp",
+          "./photos/china/shanghai/07.webp",
+          "./photos/china/shanghai/08.webp",
+          "./photos/china/shanghai/09.webp",
+          "./photos/china/shanghai/10.webp",
+          "./photos/china/shanghai/11.webp",
+          "./photos/china/shanghai/12.webp",
+          "./photos/china/shanghai/13.webp",
+          "./photos/china/shanghai/14.webp",
+          "./photos/china/shanghai/15.webp"
+        ]
+      },
+      {
+        "name": "Ханчжоу",
+        "photos": [
+          "./photos/china/hangzhou/01.webp"
+        ]
+      }
+    ]
   },
   {
     "name": "Иордания",
     "places": "Акаба, Петра",
-    "photos": [],
+    "photos": [
+      "./photos/jordan/01.webp",
+      "./photos/jordan/02.webp",
+      "./photos/jordan/03.webp",
+      "./photos/jordan/04.webp",
+      "./photos/jordan/05.webp",
+      "./photos/jordan/06.webp",
+      "./photos/jordan/07.webp",
+      "./photos/jordan/08.webp"
+    ],
     "cover": "./0ef0cfdbd4c92f.webp",
     "longitude": 35.22,
     "latitude": 29.93
   }
-];
-
-const captions = [
-  'Маврикий — остров, который хочется рассматривать без спешки',
-  'Маленькие открытия по дороге',
-  'Тропическая природа и совсем другой ритм жизни',
-  'Моменты, которые хочется сохранить',
-  'Ещё один день среди зелени и океана'
 ];
 
 const radians = Math.PI / 180;
@@ -337,6 +491,9 @@ dialog::backdrop { background: #00000066; }
   gap: 18px;
 }
 .dialog-content > p + .gallery { margin-top: 16px; }
+.gallery-album { max-width: 1280px; margin-inline: auto; }
+.gallery-album + .gallery-album { margin-top: clamp(32px, 7vw, 88px); }
+.gallery-album h3 { margin: 0 0 18px; font-size: clamp(20px, 3vw, 30px); font-weight: 500; }
 .gallery figure { margin: 0; min-width: 0; }
 .gallery img {
   display: block;
@@ -346,7 +503,6 @@ dialog::backdrop { background: #00000066; }
   border-radius: 14px;
   background: var(--globe-panel);
 }
-.gallery figcaption { margin-top: 8px; color: var(--globe-muted); font-size: 13px; line-height: 1.4; }
 .cluster-list { display: grid; gap: 8px; margin-top: 6px; }
 .cluster-list button { text-align: left; padding: 12px 16px; border-radius: 12px; background: var(--globe-panel); border: 1px solid var(--globe-line); }
 .close:focus-visible, .cluster-list button:focus-visible {
@@ -497,6 +653,7 @@ dialog::backdrop { background: #00000066; }
   .gallery figure:nth-child(3n) { margin-top: 20px; }
   .gallery figure:nth-child(6n + 4) { grid-column: 2 / span 2; margin-top: 8px; }
   .gallery figure:nth-child(6n + 5) { grid-column: 4 / span 2; margin-top: 68px; }
+  .gallery figure:only-child { grid-column: 3 / span 2; }
   .gallery-card {
     animation: travel-card-pop 1s linear both;
     animation-delay: calc(80ms + var(--card-index) * 60ms);
@@ -505,18 +662,12 @@ dialog::backdrop { background: #00000066; }
     border-radius: 24px;
     box-shadow: 0 12px 30px -8px #0005;
   }
-  .gallery figcaption {
-    margin-top: 14px;
-    color: var(--page-text);
-    font-size: 15px;
-    line-height: 1.45;
-    text-align: center;
-  }
 }
 @media (540px < width <= 950px) and (pointer: fine) {
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px 32px; }
   .gallery figure:nth-child(n) { grid-column: auto; margin-top: 0; }
   .gallery figure:nth-child(even) { margin-top: 64px; }
+  .gallery figure:only-child { grid-column: 1 / -1; }
 }
 @keyframes travel-card-pop {
   0% { transform: scale(0); }
@@ -671,33 +822,46 @@ dialog::backdrop { background: #00000066; }
       dialogTitle.focus({ preventScroll: true });
     }
 
+    function makeGallery(photos, location, eagerCount = 0) {
+      const gallery = document.createElement('div');
+      gallery.className = 'gallery';
+      const angles = [-4, 3, -2, 4, -3];
+      photos.forEach((url, index) => {
+        const figure = document.createElement('figure');
+        figure.style.setProperty('--card-angle', `${angles[index % angles.length]}deg`);
+        figure.style.setProperty('--card-index', index);
+        const card = document.createElement('div');
+        card.className = 'gallery-card';
+        const image = new Image();
+        image.alt = `${location}, фото ${index + 1}`;
+        image.loading = index < eagerCount ? 'eager' : 'lazy';
+        image.decoding = 'async';
+        image.src = asset(url);
+        card.append(image);
+        figure.append(card);
+        gallery.append(figure);
+      });
+      return gallery;
+    }
+
     function showCountry(country) {
       content.replaceChildren();
-      if (country.places !== country.name) {
-        const places = document.createElement('p');
-        places.textContent = country.places;
-        content.append(places);
-      }
-      if (country.photos.length) {
-        const gallery = document.createElement('div');
-        gallery.className = 'gallery';
-        const angles = [-4, 3, -2, 4, -3];
-        country.photos.forEach((url, index) => {
-          const figure = document.createElement('figure');
-          figure.style.setProperty('--card-angle', `${angles[index % angles.length]}deg`);
-          figure.style.setProperty('--card-index', index);
-          const card = document.createElement('div');
-          card.className = 'gallery-card';
-          const image = new Image();
-          const caption = document.createElement('figcaption');
-          image.alt = `${country.name}, фото ${index + 1}`;
-          image.src = asset(url);
-          caption.textContent = captions[index];
-          card.append(image, caption);
-          figure.append(card);
-          gallery.append(figure);
+      if (country.albums) {
+        country.albums.forEach((album, index) => {
+          const section = document.createElement('section');
+          section.className = 'gallery-album';
+          const title = document.createElement('h3');
+          title.textContent = album.name;
+          section.append(title, makeGallery(album.photos, album.name, index === 0 ? 3 : 0));
+          content.append(section);
         });
-        content.append(gallery);
+      } else {
+        if (country.places !== country.name) {
+          const places = document.createElement('p');
+          places.textContent = country.places;
+          content.append(places);
+        }
+        if (country.photos.length) content.append(makeGallery(country.photos, country.name, 3));
       }
       showDialog(country.name);
     }
@@ -717,7 +881,7 @@ dialog::backdrop { background: #00000066; }
     on(dialog, 'click', (event) => {
       const gallery = content.querySelector('.gallery');
       if (desktopGallery.matches && gallery &&
-          (event.target === dialog || event.target === content || event.target === gallery)) {
+          (event.target === dialog || event.target === content || event.target.matches('.gallery, .gallery-album'))) {
         dialog.close();
         return;
       }
