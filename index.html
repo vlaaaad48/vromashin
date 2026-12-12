@@ -246,7 +246,10 @@
     </footer>
 
     <script type="module">
+      import { t as trackGoal } from './assets/analytics-BFhs4eAG.js'
+
       const globe = document.querySelector('#travel-globe')
+      globe.addEventListener('travel-pin-view', () => trackGoal('travel_pin_view'), { once: true })
       const loadGlobe = () => import('./travel-globe/globe.js')
       if (location.hash === '#travel-globe' || !('IntersectionObserver' in window)) {
         loadGlobe()

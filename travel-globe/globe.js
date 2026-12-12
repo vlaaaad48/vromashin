@@ -1119,11 +1119,16 @@ dialog::backdrop { background: #00000066; }
       if (zoom) animateTo({ ...view, zoom });
     }
 
+    const showPinDestination = (destination) => {
+      showDestination(destination);
+      this.dispatchEvent(new Event('travel-pin-view'));
+    };
+
     function openPin(pin, event) {
       if (suppressClick || !pin.members.length) return;
       if (pin.members.length === 1) {
         if (event.detail > 0) stage.focus({ preventScroll: true });
-        showDestination(pin);
+        showPinDestination(pin);
         return;
       }
 
@@ -1151,7 +1156,7 @@ dialog::backdrop { background: #00000066; }
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = member.name;
-        button.onclick = () => showDestination(member);
+        button.onclick = () => showPinDestination(member);
         list.append(button);
       }
       content.replaceChildren(list);
