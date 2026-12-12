@@ -421,6 +421,151 @@ dialog::backdrop { background: #00000066; }
   }
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
 }
+@media (width > 540px) and (pointer: fine) {
+  dialog:has(.gallery) {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  dialog:has(.gallery)::backdrop {
+    background: color-mix(in srgb, var(--page-bg, #fff) 70%, transparent);
+    backdrop-filter: blur(3px);
+  }
+  dialog:has(.gallery) .dialog-head {
+    align-items: center;
+    min-height: 100px;
+    padding: 18px 24px 18px clamp(24px, 5vw, 80px);
+  }
+  dialog:has(.gallery) .dialog-head h2 {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 500;
+  }
+  dialog:has(.gallery) .close {
+    width: 56px;
+    height: 56px;
+    background: var(--theme-control-bg, var(--globe-panel));
+  }
+  dialog:has(.gallery) .close:focus-visible {
+    color: var(--page-bg);
+    background: var(--page-text);
+  }
+  dialog:has(.gallery) .close svg { width: 24px; height: 24px; }
+  dialog:has(.gallery) .dialog-content {
+    flex: 1;
+    padding: 56px clamp(36px, 8vw, 130px) 96px;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+  dialog:has(.gallery) .dialog-content::-webkit-scrollbar { display: none; }
+  .gallery {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(40px, 6vw, 104px) clamp(30px, 5vw, 80px);
+    max-width: 1280px;
+    margin-inline: auto;
+  }
+  .gallery figure {
+    grid-column: span 2;
+    width: 100%;
+    max-width: 320px;
+    justify-self: center;
+    transform: rotate(var(--card-angle));
+  }
+  .gallery figure:nth-child(3n + 2) { margin-top: 76px; }
+  .gallery figure:nth-child(3n) { margin-top: 20px; }
+  .gallery figure:nth-child(6n + 4) { grid-column: 2 / span 2; margin-top: 8px; }
+  .gallery figure:nth-child(6n + 5) { grid-column: 4 / span 2; margin-top: 68px; }
+  .gallery-card {
+    animation: travel-card-pop 1s linear both;
+    animation-delay: calc(80ms + var(--card-index) * 60ms);
+  }
+  .gallery img {
+    border-radius: 24px;
+    box-shadow: 0 12px 30px -8px #0005;
+  }
+  .gallery figcaption {
+    margin-top: 14px;
+    color: var(--page-text);
+    font-size: 15px;
+    line-height: 1.45;
+    text-align: center;
+  }
+}
+@media (540px < width <= 950px) and (pointer: fine) {
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px 32px; }
+  .gallery figure:nth-child(n) { grid-column: auto; margin-top: 0; }
+  .gallery figure:nth-child(even) { margin-top: 64px; }
+}
+@keyframes travel-card-pop {
+  0% { transform: scale(0); }
+  1.66667% { transform: scale(0.027859); }
+  3.33333% { transform: scale(0.092451); }
+  5.00000% { transform: scale(0.183752); }
+  6.66667% { transform: scale(0.292547); }
+  8.33333% { transform: scale(0.410675); }
+  10.00000% { transform: scale(0.531173); }
+  11.66667% { transform: scale(0.648343); }
+  13.33333% { transform: scale(0.757751); }
+  15.00000% { transform: scale(0.856173); }
+  16.66667% { transform: scale(0.941496); }
+  18.33333% { transform: scale(1.012588); }
+  20.00000% { transform: scale(1.069160); }
+  21.66667% { transform: scale(1.111611); }
+  23.33333% { transform: scale(1.140872); }
+  25.00000% { transform: scale(1.158265); }
+  26.66667% { transform: scale(1.165368); }
+  28.33333% { transform: scale(1.163895); }
+  30.00000% { transform: scale(1.155596); }
+  31.66667% { transform: scale(1.142172); }
+  33.33333% { transform: scale(1.125213); }
+  35.00000% { transform: scale(1.106152); }
+  36.66667% { transform: scale(1.086228); }
+  38.33333% { transform: scale(1.066476); }
+  40.00000% { transform: scale(1.047720); }
+  41.66667% { transform: scale(1.030578); }
+  43.33333% { transform: scale(1.015479); }
+  45.00000% { transform: scale(1.002674); }
+  46.66667% { transform: scale(0.992271); }
+  48.33333% { transform: scale(0.984248); }
+  50.00000% { transform: scale(0.978485); }
+  51.66667% { transform: scale(0.974790); }
+  53.33333% { transform: scale(0.972915); }
+  55.00000% { transform: scale(0.972585); }
+  56.66667% { transform: scale(0.973510); }
+  58.33333% { transform: scale(0.975403); }
+  60.00000% { transform: scale(0.977992); }
+  61.66667% { transform: scale(0.981028); }
+  63.33333% { transform: scale(0.984291); }
+  65.00000% { transform: scale(0.987595); }
+  66.66667% { transform: scale(0.990788); }
+  68.33333% { transform: scale(0.993753); }
+  70.00000% { transform: scale(0.996407); }
+  71.66667% { transform: scale(0.998695); }
+  73.33333% { transform: scale(1.000590); }
+  75.00000% { transform: scale(1.002087); }
+  76.66667% { transform: scale(1.003199); }
+  78.33333% { transform: scale(1.003954); }
+  80.00000% { transform: scale(1.004388); }
+  81.66667% { transform: scale(1.004547); }
+  83.33333% { transform: scale(1.004477); }
+  85.00000% { transform: scale(1.004227); }
+  86.66667% { transform: scale(1.003842); }
+  88.33333% { transform: scale(1.003366); }
+  90.00000% { transform: scale(1.002837); }
+  91.66667% { transform: scale(1.002289); }
+  93.33333% { transform: scale(1.001750); }
+  95.00000% { transform: scale(1.001240); }
+  96.66667% { transform: scale(1.000777); }
+  98.33333% { transform: scale(1.000371); }
+  100% { transform: scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
@@ -477,6 +622,7 @@ dialog::backdrop { background: #00000066; }
     const stage = find('.stage');
     const heading = find('.travel-heading');
     const compactLayout = matchMedia('(max-width: 540px)');
+    const desktopGallery = matchMedia('(width > 540px) and (pointer: fine)');
     const embedded = this.hasAttribute('embedded');
     const surface = find('.globe-surface');
     const coastline = find('.coast');
@@ -520,14 +666,20 @@ dialog::backdrop { background: #00000066; }
       if (country.photos.length) {
         const gallery = document.createElement('div');
         gallery.className = 'gallery';
+        const angles = [-4, 3, -2, 4, -3];
         country.photos.forEach((url, index) => {
           const figure = document.createElement('figure');
+          figure.style.setProperty('--card-angle', `${angles[index % angles.length]}deg`);
+          figure.style.setProperty('--card-index', index);
+          const card = document.createElement('div');
+          card.className = 'gallery-card';
           const image = new Image();
           const caption = document.createElement('figcaption');
           image.alt = `${country.name}, фото ${index + 1}`;
           image.src = asset(url);
           caption.textContent = captions[index];
-          figure.append(image, caption);
+          card.append(image, caption);
+          figure.append(card);
           gallery.append(figure);
         });
         content.append(gallery);
@@ -548,6 +700,12 @@ dialog::backdrop { background: #00000066; }
     }
     on(close, 'click', () => dialog.close());
     on(dialog, 'click', (event) => {
+      const gallery = content.querySelector('.gallery');
+      if (desktopGallery.matches && gallery &&
+          (event.target === dialog || event.target === content || event.target === gallery)) {
+        dialog.close();
+        return;
+      }
       if (event.target !== dialog) return;
       const bounds = dialog.getBoundingClientRect();
       if (event.clientX < bounds.left || event.clientX > bounds.right ||
