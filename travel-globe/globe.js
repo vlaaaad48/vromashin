@@ -123,7 +123,7 @@ function groupPins(points, minimumGap) {
 class TravelMap extends HTMLElement {
   connectedCallback() {
     if (!this.shadowRoot) {
-      const heading = this.hasAttribute('embedded') ? 'h3' : 'h2';
+      const embedded = this.hasAttribute('embedded');
       this.attachShadow({ mode: 'open' });
       this.shadowRoot.innerHTML = `
         <style>
@@ -419,12 +419,12 @@ dialog::backdrop { background: #00000066; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
-        <section class="travel-card" aria-labelledby="travel-heading">
-          <header class="travel-heading">
-            <${heading} id="travel-heading">Мои путешествия</${heading}>
+        <section class="travel-card"${embedded ? '' : ' aria-labelledby="travel-heading"'}>
+          ${embedded ? '' : `<header class="travel-heading">
+            <h2 id="travel-heading">Мои путешествия</h2>
             <p>${countries.length} стран, в которых я побывал</p>
-          </header>
-          <div class="stage" tabindex="0" role="group" aria-label="Глобус путешествий" aria-describedby="globe-hint">
+          </header>`}
+          <div class="stage" tabindex="0" role="group" aria-label="Глобус путешествий"${embedded ? '' : ' aria-describedby="globe-hint"'}>
             <svg class="globe-surface" aria-hidden="true" focusable="false">
               <defs>
                 <radialGradient id="ocean-light" cx="34%" cy="28%" r="77%">
@@ -443,12 +443,12 @@ dialog::backdrop { background: #00000066; }
             <div class="globe-touch"></div>
             <div class="pin-layer"></div>
           </div>
-          <footer class="travel-footer">
+          ${embedded ? '' : `<footer class="travel-footer">
             <p class="travel-hint" id="globe-hint">Проведи по глобусу · Сведи или разведи два пальца для масштаба</p>
             <select class="country-select" aria-label="Выбрать страну">
               <option value="">Все страны</option>
             </select>
-          </footer>
+          </footer>`}
         </section>
         <dialog aria-labelledby="travel-dialog-title">
           <div class="sheet-panel">
@@ -491,11 +491,6 @@ dialog::backdrop { background: #00000066; }
     let focusBeforeDialog;
     let previousOverflow;
 
-    select.replaceChildren(new Option('Все страны', ''));
-    [...countries].sort((a, b) => a.name.localeCompare(b.name, 'ru')).forEach((country) => {
-      select.add(new Option(country.name, String(countries.indexOf(country))));
-    });
-
     function showDialog(title) {
       dialogTitle.textContent = title;
       if (!dialog.open) {
@@ -533,11 +528,17 @@ dialog::backdrop { background: #00000066; }
       showDialog(country.name);
     }
 
-    on(select, 'change', () => {
-      if (select.value === '') return;
-      showCountry(countries[Number(select.value)]);
-      select.value = '';
-    });
+    if (select) {
+      select.replaceChildren(new Option('Все страны', ''));
+      [...countries].sort((a, b) => a.name.localeCompare(b.name, 'ru')).forEach((country) => {
+        select.add(new Option(country.name, String(countries.indexOf(country))));
+      });
+      on(select, 'change', () => {
+        if (select.value === '') return;
+        showCountry(countries[Number(select.value)]);
+        select.value = '';
+      });
+    }
     on(close, 'click', () => dialog.close());
     on(dialog, 'click', (event) => {
       if (event.target !== dialog) return;
@@ -547,7 +548,7 @@ dialog::backdrop { background: #00000066; }
     });
     on(dialog, 'close', () => {
       document.body.style.overflow = previousOverflow;
-      const target = focusBeforeDialog?.isConnected && !focusBeforeDialog.hidden ? focusBeforeDialog : select;
+      const target = focusBeforeDialog?.isConnected && !focusBeforeDialog.hidden ? focusBeforeDialog : select ?? stage;
       target.focus({ preventScroll: true });
     });
 
@@ -905,8 +906,11 @@ dialog::backdrop { background: #00000066; }
       height = stage.clientHeight;
       baseRadius = Math.min(width * .45, height * .445);
       if (compactLayout.matches && width && height) {
-        const { paddingLeft, paddingRight } = getComputedStyle(heading);
-        const textWidth = heading.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+        let textWidth = this.clientWidth;
+        if (heading) {
+          const { paddingLeft, paddingRight } = getComputedStyle(heading);
+          textWidth = heading.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+        }
         // Align the midpoint of the feathered edge (edge-mask.svg) to the text inset.
         const maskRadiusRatio = 206 / 241.958;
         baseRadius = Math.min(width * .49, height * .49, textWidth / (2 * maskRadiusRatio));
