@@ -7,7 +7,6 @@ const edgeMask = asset('./edge-mask.svg');
 const destinations = [
   {
     "name": "Бангладеш",
-    "places": "Дакка",
     "photos": [
       "./photos/bangladesh/01.webp",
       "./photos/bangladesh/02.webp",
@@ -28,7 +27,6 @@ const destinations = [
   },
   {
     "name": "Египет",
-    "places": "Хургада, Шарм-эш-Шейх, Каир",
     "photos": [
       "./photos/egypt/01.webp",
       "./photos/egypt/02.webp",
@@ -46,7 +44,6 @@ const destinations = [
   },
   {
     "name": "Турция",
-    "places": "Каш, Калкан, Анталья",
     "photos": [
       "./photos/turkey/01.webp",
       "./photos/turkey/02.webp",
@@ -65,7 +62,6 @@ const destinations = [
   },
   {
     "name": "Грузия",
-    "places": "Батуми, Тбилиси",
     "photos": [
       "./photos/georgia/01.webp",
       "./photos/georgia/02.webp",
@@ -123,7 +119,6 @@ const destinations = [
   },
   {
     "name": "Маврикий",
-    "places": "Маврикий",
     "photos": [
       "./photos/mauritius/01.webp",
       "./photos/mauritius/02.webp",
@@ -147,7 +142,6 @@ const destinations = [
   },
   {
     "name": "Беларусь",
-    "places": "Минск",
     "photos": [
       "./photos/belarus/01.webp",
       "./photos/belarus/02.webp",
@@ -166,7 +160,6 @@ const destinations = [
   },
   {
     "name": "Мальдивы",
-    "places": "Атолл Раа",
     "photos": [
       "./photos/maldives/01.webp",
       "./photos/maldives/02.webp",
@@ -243,7 +236,6 @@ const destinations = [
   },
   {
     "name": "Иордания",
-    "places": "Акаба, Петра",
     "photos": [
       "./photos/jordan/01.webp",
       "./photos/jordan/02.webp",
@@ -331,9 +323,7 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
 .travel-heading p { font-size: 15px; }
 .stage {
   --globe-diameter: 0px;
-  --crop-fade-x: 0px;
-  --crop-fade-y: 0px;
-  --crop-rounding: 0;
+  --globe-mask-size: 0px;
   position: relative;
   height: clamp(320px, 51vw, 560px);
   overflow: hidden;
@@ -341,20 +331,9 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
 }
 .globe-surface, .pin-layer, .globe-scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .globe-scene {
-  --globe-mask:
-    url('${edgeMask}') center / var(--globe-diameter) var(--globe-diameter) no-repeat,
-    linear-gradient(to right, transparent, #000 var(--crop-fade-x),
-      #000 calc(100% - var(--crop-fade-x)), transparent),
-    linear-gradient(to bottom, transparent, #000 var(--crop-fade-y),
-      #000 calc(100% - var(--crop-fade-y)), transparent),
-    radial-gradient(ellipse closest-side at center, #000 76%,
-      rgb(0 0 0 / calc(1 - .24 * var(--crop-rounding))) 86%,
-      rgb(0 0 0 / calc(1 - .82 * var(--crop-rounding))) 97%,
-      rgb(0 0 0 / calc(1 - var(--crop-rounding))) 100%);
+  --globe-mask: url('${edgeMask}') center / var(--globe-mask-size) var(--globe-mask-size) no-repeat;
   -webkit-mask: var(--globe-mask);
   mask: var(--globe-mask);
-  -webkit-mask-composite: source-in, source-in, source-in, source-over;
-  mask-composite: intersect, intersect, intersect, add;
 }
 
 .ocean-lit { stop-color: #bcbcbc; }
@@ -482,24 +461,26 @@ dialog::backdrop { background: #00000066; }
   letter-spacing: -.045em;
   font-weight: 550;
 }
+dialog:has(.gallery) .dialog-head { justify-content: flex-end; }
+dialog:has(.gallery) .dialog-head h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .dialog-content {
   min-height: 0;
   padding: 0 var(--sheet-gutter) var(--sheet-gutter);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.dialog-content > p {
-  margin: 0;
-  color: var(--globe-muted);
-  font-size: 15px;
-  line-height: 1.5;
-}
 .gallery {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
-.dialog-content > p + .gallery { margin-top: 16px; }
 .gallery-row { display: contents; }
 .gallery figure { margin: 0; min-width: 0; }
 .gallery img:not([src]) { color: transparent; }
@@ -621,10 +602,6 @@ dialog::backdrop { background: #00000066; }
     align-items: center;
     min-height: 100px;
     padding: 18px 24px 18px clamp(24px, 5vw, 80px);
-  }
-  dialog:has(.gallery) .dialog-head h2 {
-    font-size: clamp(28px, 4vw, 48px);
-    font-weight: 500;
   }
   dialog:has(.gallery) .close {
     width: 56px;
@@ -884,11 +861,6 @@ dialog::backdrop { background: #00000066; }
     function showDestination(destination) {
       photoObserver?.disconnect();
       content.replaceChildren();
-      if (destination.places && destination.places !== destination.name) {
-        const places = document.createElement('p');
-        places.textContent = destination.places;
-        content.append(places);
-      }
       if (destination.photos.length) content.append(makeGallery(destination.photos, destination.name));
       showDialog(destination.name);
     }
@@ -978,12 +950,6 @@ dialog::backdrop { background: #00000066; }
         layoutChanged = false;
         radius = nextRadius;
         stage.style.setProperty('--globe-diameter', `${radius * 2}px`);
-        // Grow the feather only on the axes where the sphere crosses the viewport.
-        const cropX = radius - width / 2;
-        const cropY = radius - height / 2;
-        stage.style.setProperty('--crop-fade-x', `${clamp(cropX, 0, Math.min(44, width * .09))}px`);
-        stage.style.setProperty('--crop-fade-y', `${clamp(cropY, 0, Math.min(44, height * .09))}px`);
-        stage.style.setProperty('--crop-rounding', clamp(Math.min(cropX, cropY) / 64, 0, 1));
         surface.setAttribute('viewBox', `0 0 ${width} ${height}`);
         for (const circle of circles) {
           circle.setAttribute('cx', width / 2);
@@ -1016,7 +982,7 @@ dialog::backdrop { background: #00000066; }
         const opacity = horizon * horizon * (3 - 2 * horizon);
         return { pin, x, y, depth, opacity };
       }).filter(({ x, y, opacity }) =>
-        opacity > 0 && x > -32 && x < width + 32 && y > -32 && y < height + 32
+        opacity > 0 && Math.hypot(x - width / 2, y - height / 2) < baseRadius + 32
       );
 
       const pinGap = width <= 540 ? 37 : 48;
@@ -1053,7 +1019,7 @@ dialog::backdrop { background: #00000066; }
         pin.button.style.top = `${y}px`;
         pin.button.style.opacity = opacity;
         pin.button.style.zIndex = Math.round((depth + 0.2) * 10);
-        const interactive = opacity >= 0.3 && x > 0 && x < width && y > 0 && y < height;
+        const interactive = opacity >= 0.3 && Math.hypot(x - width / 2, y - height / 2) < baseRadius * .93;
         pin.button.tabIndex = interactive ? 0 : -1;
         pin.button.style.pointerEvents = interactive ? 'auto' : 'none';
         if (!interactive && root.activeElement === pin.button) stage.focus({ preventScroll: true });
@@ -1318,6 +1284,8 @@ dialog::backdrop { background: #00000066; }
         const maskRadiusRatio = 206 / 241.958;
         baseRadius = Math.min(width * .49, height * .49, textWidth / (2 * maskRadiusRatio));
       }
+      // Keep the viewport feather the same size while zooming the geography inside it.
+      stage.style.setProperty('--globe-mask-size', `${baseRadius * 2}px`);
       layoutChanged = true;
       requestDraw();
     };
