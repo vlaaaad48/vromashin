@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="483.916" height="483.916" viewBox="0 0 483.916 483.916">
+  <filter id="feather" x="0" y="0" width="483.916" height="483.916" filterUnits="userSpaceOnUse">
+    <feGaussianBlur stdDeviation="18"/>
+  </filter>
+  <circle cx="241.958" cy="241.958" r="206" fill="white" filter="url(#feather)"/>
+</svg>

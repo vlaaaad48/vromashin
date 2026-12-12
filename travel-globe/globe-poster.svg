@@ -7,12 +7,12 @@
 </style><defs>
 <radialGradient id="ocean" cx="34%" cy="28%" r="77%"><stop stop-color="#bcbcbc"/><stop offset="1" stop-color="#929292"/></radialGradient>
 <radialGradient id="land" cx=".34" cy=".28" r=".77" gradientUnits="userSpaceOnUse" gradientTransform="translate(65 22) scale(490)"><stop stop-color="#eeeeee"/><stop offset="1" stop-color="#cecece"/></radialGradient>
-<!-- Same circle and blur proportions as assets/figma-avatar-mask.svg. -->
+<!-- Same circle and blur proportions as edge-mask.svg. -->
 <filter id="feather" x="65" y="22.5" width="490" height="490" filterUnits="userSpaceOnUse">
-<feGaussianBlur stdDeviation="21.243"/>
+<feGaussianBlur stdDeviation="18.226"/>
 </filter>
 <mask id="soft-edge">
-<circle cx="310" cy="267.5" r="202.514" fill="white" filter="url(#feather)"/>
+<circle cx="310" cy="267.5" r="208.590" fill="white" filter="url(#feather)"/>
 </mask>
 </defs>
 <g mask="url(#soft-edge)">
