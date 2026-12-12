@@ -1,10 +1,10 @@
 import { geoOrthographic, geoPath } from './geo-projection.js';
-import { coast, detailedCoast } from './land-outline.js';
+import { coast } from './land-outline.js';
 
 const asset = (path) => new URL(path, import.meta.url).href;
 const edgeMask = asset('./edge-mask.svg');
 
-const countries = [
+const destinations = [
   {
     "name": "Бангладеш",
     "places": "Дакка",
@@ -89,8 +89,8 @@ const countries = [
     "latitude": 41.685
   },
   {
-    "name": "ОАЭ",
-    "places": "Абу-Даби, Дубай",
+    "name": "Дубай",
+    "country": "ОАЭ",
     "photos": [
       "./photos/uae/01.webp",
       "./photos/uae/02.webp",
@@ -98,19 +98,28 @@ const countries = [
       "./photos/uae/04.webp",
       "./photos/uae/05.webp",
       "./photos/uae/06.webp",
+      "./photos/uae/13.webp"
+    ],
+    "cover": "./photos/uae/dubai/cover.webp",
+    "longitude": 55.2708,
+    "latitude": 25.2048
+  },
+  {
+    "name": "Абу-Даби",
+    "country": "ОАЭ",
+    "photos": [
       "./photos/uae/07.webp",
       "./photos/uae/08.webp",
       "./photos/uae/09.webp",
       "./photos/uae/10.webp",
       "./photos/uae/11.webp",
       "./photos/uae/12.webp",
-      "./photos/uae/13.webp",
       "./photos/uae/14.webp",
       "./photos/uae/15.webp"
     ],
-    "cover": "./df69cd4174e825.webp",
-    "longitude": 54.825,
-    "latitude": 24.825
+    "cover": "./photos/uae/abu-dhabi/cover.webp",
+    "longitude": 54.3773,
+    "latitude": 24.4539
   },
   {
     "name": "Маврикий",
@@ -172,68 +181,65 @@ const countries = [
     "latitude": 5.6
   },
   {
-    "name": "Китай",
-    "places": "Санья, Шанхай, Пекин, Ханчжоу",
-    "cover": "./8ef6fbc09cb139.webp",
-    "longitude": 116.882,
-    "latitude": 29.913,
-    "albums": [
-      {
-        "name": "Пекин",
-        "photos": [
-          "./photos/china/beijing/01.webp",
-          "./photos/china/beijing/02.webp",
-          "./photos/china/beijing/03.webp",
-          "./photos/china/beijing/04.webp",
-          "./photos/china/beijing/05.webp",
-          "./photos/china/beijing/06.webp",
-          "./photos/china/beijing/07.webp",
-          "./photos/china/beijing/08.webp",
-          "./photos/china/beijing/09.webp",
-          "./photos/china/beijing/10.webp",
-          "./photos/china/beijing/11.webp",
-          "./photos/china/beijing/12.webp",
-          "./photos/china/beijing/13.webp",
-          "./photos/china/beijing/14.webp"
-        ]
-      },
-      {
-        "name": "Хайнань",
-        "photos": [
-          "./photos/china/hainan/01.webp",
-          "./photos/china/hainan/02.webp",
-          "./photos/china/hainan/03.webp",
-          "./photos/china/hainan/04.webp",
-          "./photos/china/hainan/05.webp"
-        ]
-      },
-      {
-        "name": "Шанхай",
-        "photos": [
-          "./photos/china/shanghai/01.webp",
-          "./photos/china/shanghai/02.webp",
-          "./photos/china/shanghai/03.webp",
-          "./photos/china/shanghai/04.webp",
-          "./photos/china/shanghai/05.webp",
-          "./photos/china/shanghai/06.webp",
-          "./photos/china/shanghai/07.webp",
-          "./photos/china/shanghai/08.webp",
-          "./photos/china/shanghai/09.webp",
-          "./photos/china/shanghai/10.webp",
-          "./photos/china/shanghai/11.webp",
-          "./photos/china/shanghai/12.webp",
-          "./photos/china/shanghai/13.webp",
-          "./photos/china/shanghai/14.webp",
-          "./photos/china/shanghai/15.webp"
-        ]
-      },
-      {
-        "name": "Ханчжоу",
-        "photos": [
-          "./photos/china/hangzhou/01.webp"
-        ]
-      }
-    ]
+    "name": "Пекин",
+    "country": "Китай",
+    "photos": [
+      "./photos/china/beijing/01.webp",
+      "./photos/china/beijing/02.webp",
+      "./photos/china/beijing/03.webp",
+      "./photos/china/beijing/04.webp",
+      "./photos/china/beijing/05.webp",
+      "./photos/china/beijing/06.webp",
+      "./photos/china/beijing/07.webp",
+      "./photos/china/beijing/08.webp",
+      "./photos/china/beijing/09.webp",
+      "./photos/china/beijing/10.webp",
+      "./photos/china/beijing/11.webp",
+      "./photos/china/beijing/12.webp",
+      "./photos/china/beijing/13.webp",
+      "./photos/china/beijing/14.webp"
+    ],
+    "cover": "./photos/china/beijing/cover.webp",
+    "longitude": 116.4074,
+    "latitude": 39.9042
+  },
+  {
+    "name": "Хайнань",
+    "country": "Китай",
+    "photos": [
+      "./photos/china/hainan/01.webp",
+      "./photos/china/hainan/02.webp",
+      "./photos/china/hainan/03.webp",
+      "./photos/china/hainan/04.webp",
+      "./photos/china/hainan/05.webp"
+    ],
+    "cover": "./photos/china/hainan/cover.webp",
+    "longitude": 109.5119,
+    "latitude": 18.2528
+  },
+  {
+    "name": "Шанхай",
+    "country": "Китай",
+    "photos": [
+      "./photos/china/shanghai/01.webp",
+      "./photos/china/shanghai/02.webp",
+      "./photos/china/shanghai/03.webp",
+      "./photos/china/shanghai/04.webp",
+      "./photos/china/shanghai/05.webp",
+      "./photos/china/shanghai/06.webp",
+      "./photos/china/shanghai/07.webp",
+      "./photos/china/shanghai/08.webp",
+      "./photos/china/shanghai/09.webp",
+      "./photos/china/shanghai/10.webp",
+      "./photos/china/shanghai/11.webp",
+      "./photos/china/shanghai/12.webp",
+      "./photos/china/shanghai/13.webp",
+      "./photos/china/shanghai/14.webp",
+      "./photos/china/shanghai/15.webp"
+    ],
+    "cover": "./photos/china/shanghai/cover.webp",
+    "longitude": 121.4737,
+    "latitude": 31.2304
   },
   {
     "name": "Иордания",
@@ -253,6 +259,8 @@ const countries = [
     "latitude": 29.93
   }
 ];
+
+const countryCount = new Set(destinations.map(({ country, name }) => country ?? name)).size;
 
 const radians = Math.PI / 180;
 const viewStart = { longitude: 61 * radians, latitude: 22 * radians, zoom: 1 };
@@ -491,10 +499,9 @@ dialog::backdrop { background: #00000066; }
   gap: 18px;
 }
 .dialog-content > p + .gallery { margin-top: 16px; }
-.gallery-album { max-width: 1280px; margin-inline: auto; }
-.gallery-album + .gallery-album { margin-top: clamp(32px, 7vw, 88px); }
-.gallery-album h3 { margin: 0 0 18px; font-size: clamp(20px, 3vw, 30px); font-weight: 500; }
+.gallery-row { display: contents; }
 .gallery figure { margin: 0; min-width: 0; }
+.gallery img:not([src]) { color: transparent; }
 .gallery img {
   display: block;
   width: 100%;
@@ -636,24 +643,26 @@ dialog::backdrop { background: #00000066; }
   }
   dialog:has(.gallery) .dialog-content::-webkit-scrollbar { display: none; }
   .gallery {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    align-items: start;
-    gap: clamp(40px, 6vw, 104px) clamp(30px, 5vw, 80px);
+    --card-gap: clamp(18px, 5vw, 80px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(30px, 5vw, 76px);
     max-width: 1280px;
     margin-inline: auto;
   }
+  .gallery-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--card-gap);
+  }
   .gallery figure {
-    grid-column: span 2;
-    width: 100%;
+    flex: 0 1 calc((100% - 2 * var(--card-gap)) / 3);
     max-width: 320px;
-    justify-self: center;
     transform: rotate(var(--card-angle));
   }
-  .gallery figure:nth-child(3n + 2) { margin-top: 76px; }
-  .gallery figure:nth-child(3n) { margin-top: 20px; }
-  .gallery figure:nth-child(6n + 4) { grid-column: 2 / span 2; margin-top: 8px; }
-  .gallery figure:nth-child(6n + 5) { grid-column: 4 / span 2; margin-top: 68px; }
-  .gallery figure:only-child { grid-column: 3 / span 2; }
+  .gallery figure:nth-child(2) { margin-top: clamp(18px, 4vw, 56px); }
+  .gallery figure:nth-child(3) { margin-top: 16px; }
   .gallery-card {
     animation: travel-card-pop 1s linear both;
     animation-delay: calc(80ms + var(--card-index) * 60ms);
@@ -662,12 +671,6 @@ dialog::backdrop { background: #00000066; }
     border-radius: 24px;
     box-shadow: 0 12px 30px -8px #0005;
   }
-}
-@media (540px < width <= 950px) and (pointer: fine) {
-  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px 32px; }
-  .gallery figure:nth-child(n) { grid-column: auto; margin-top: 0; }
-  .gallery figure:nth-child(even) { margin-top: 64px; }
-  .gallery figure:only-child { grid-column: 1 / -1; }
 }
 @keyframes travel-card-pop {
   0% { transform: scale(0); }
@@ -739,7 +742,7 @@ dialog::backdrop { background: #00000066; }
         <section class="travel-card"${embedded ? '' : ' aria-labelledby="travel-heading"'}>
           ${embedded ? '' : `<header class="travel-heading">
             <h2 id="travel-heading">Мои путешествия</h2>
-            <p>${countries.length} стран, в которых я побывал</p>
+            <p>${countryCount} стран, в которых я побывал</p>
           </header>`}
           <div class="stage" tabindex="0" role="group" aria-label="Глобус путешествий"${embedded ? '' : ' aria-describedby="globe-hint"'}>
             <svg class="globe-surface" aria-hidden="true" focusable="false">
@@ -762,8 +765,8 @@ dialog::backdrop { background: #00000066; }
           </div>
           ${embedded ? '' : `<footer class="travel-footer">
             <p class="travel-hint" id="globe-hint">Проведи по глобусу · Сведи или разведи два пальца для масштаба</p>
-            <select class="country-select" aria-label="Выбрать страну">
-              <option value="">Все страны</option>
+            <select class="country-select" aria-label="Выбрать место">
+              <option value="">Все места</option>
             </select>
           </footer>`}
         </section>
@@ -822,58 +825,79 @@ dialog::backdrop { background: #00000066; }
       dialogTitle.focus({ preventScroll: true });
     }
 
-    function makeGallery(photos, location, eagerCount = 0) {
+    const photoObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver((entries, observer) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting || !target.dataset.src) continue;
+        target.src = target.dataset.src;
+        delete target.dataset.src;
+        observer.unobserve(target);
+      }
+    }, { root: content, rootMargin: '220px 0px' }) : null;
+
+    function makeGallery(photos, location) {
       const gallery = document.createElement('div');
       gallery.className = 'gallery';
       const angles = [-4, 3, -2, 4, -3];
-      photos.forEach((url, index) => {
-        const figure = document.createElement('figure');
-        figure.style.setProperty('--card-angle', `${angles[index % angles.length]}deg`);
-        figure.style.setProperty('--card-index', index);
-        const card = document.createElement('div');
-        card.className = 'gallery-card';
-        const image = new Image();
-        image.alt = `${location}, фото ${index + 1}`;
-        image.loading = index < eagerCount ? 'eager' : 'lazy';
-        image.decoding = 'async';
-        image.src = asset(url);
-        card.append(image);
-        figure.append(card);
-        gallery.append(figure);
-      });
+      const rowCount = Math.round(photos.length / 2.5) || 1;
+      let triples = Math.max(0, photos.length - rowCount * 2);
+      let pairs = rowCount - triples;
+      let preferPair = pairs >= triples;
+      let index = 0;
+      while (index < photos.length) {
+        const row = document.createElement('div');
+        row.className = 'gallery-row';
+        const pair = pairs > 0 && (preferPair || triples === 0);
+        if (pair) pairs--;
+        else triples--;
+        preferPair = !pair;
+        for (const url of photos.slice(index, index + (pair ? 2 : 3))) {
+          const figure = document.createElement('figure');
+          figure.style.setProperty('--card-angle', `${angles[index % angles.length]}deg`);
+          figure.style.setProperty('--card-index', index % 6);
+          const card = document.createElement('div');
+          card.className = 'gallery-card';
+          const image = new Image();
+          image.alt = `${location}, фото ${index + 1}`;
+          image.decoding = 'async';
+          if (index === 0) image.fetchPriority = 'high';
+          if (index < (compactLayout.matches ? 2 : 3)) image.src = asset(url);
+          else if (photoObserver) {
+            image.dataset.src = asset(url);
+            photoObserver.observe(image);
+          } else {
+            image.loading = 'lazy';
+            image.src = asset(url);
+          }
+          card.append(image);
+          figure.append(card);
+          row.append(figure);
+          index++;
+        }
+        gallery.append(row);
+      }
       return gallery;
     }
 
-    function showCountry(country) {
+    function showDestination(destination) {
+      photoObserver?.disconnect();
       content.replaceChildren();
-      if (country.albums) {
-        country.albums.forEach((album, index) => {
-          const section = document.createElement('section');
-          section.className = 'gallery-album';
-          const title = document.createElement('h3');
-          title.textContent = album.name;
-          section.append(title, makeGallery(album.photos, album.name, index === 0 ? 3 : 0));
-          content.append(section);
-        });
-      } else {
-        if (country.places !== country.name) {
-          const places = document.createElement('p');
-          places.textContent = country.places;
-          content.append(places);
-        }
-        if (country.photos.length) content.append(makeGallery(country.photos, country.name, 3));
+      if (destination.places && destination.places !== destination.name) {
+        const places = document.createElement('p');
+        places.textContent = destination.places;
+        content.append(places);
       }
-      showDialog(country.name);
+      if (destination.photos.length) content.append(makeGallery(destination.photos, destination.name));
+      showDialog(destination.name);
     }
 
     if (select) {
-      select.replaceChildren(new Option('Все страны', ''));
-      [...countries].sort((a, b) => a.name.localeCompare(b.name, 'ru')).forEach((country) => {
-        select.add(new Option(country.name, String(countries.indexOf(country))));
+      select.replaceChildren(new Option('Все места', ''));
+      [...destinations].sort((a, b) => a.name.localeCompare(b.name, 'ru')).forEach((destination) => {
+        select.add(new Option(destination.name, String(destinations.indexOf(destination))));
       });
       on(select, 'change', () => {
         if (select.value === '') return;
-        showCountry(countries[Number(select.value)]);
+        showDestination(destinations[Number(select.value)]);
         select.value = '';
       });
     }
@@ -881,7 +905,7 @@ dialog::backdrop { background: #00000066; }
     on(dialog, 'click', (event) => {
       const gallery = content.querySelector('.gallery');
       if (desktopGallery.matches && gallery &&
-          (event.target === dialog || event.target === content || event.target.matches('.gallery, .gallery-album'))) {
+          (event.target === dialog || event.target === content || event.target.matches('.gallery, .gallery-row'))) {
         dialog.close();
         return;
       }
@@ -891,6 +915,7 @@ dialog::backdrop { background: #00000066; }
           event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
     });
     on(dialog, 'close', () => {
+      photoObserver?.disconnect();
       document.body.style.overflow = previousOverflow;
       const target = focusBeforeDialog?.isConnected && !focusBeforeDialog.hidden ? focusBeforeDialog : select ?? stage;
       target.focus({ preventScroll: true });
@@ -910,24 +935,25 @@ dialog::backdrop { background: #00000066; }
     let suppressClick = false;
     let pinch;
     let velocity = { x: 0, y: 0 };
+    let detailedCoast = coast;
     let width = 0;
     let height = 0;
 
-    const pins = countries.map((country) => {
+    const pins = destinations.map((destination) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'pin';
       button.hidden = true;
-      button.style.backgroundImage = `url("${asset(country.cover || country.photos[0])}")`;
+      button.style.backgroundImage = `url("${asset(destination.cover || destination.photos[0])}")`;
       const count = document.createElement('span');
       count.className = 'pin-count';
       count.setAttribute('aria-hidden', 'true');
       button.append(count);
       layer.append(button);
       return {
-        ...country, button, count,
-        lon: country.longitude * radians,
-        lat: country.latitude * radians,
+        ...destination, button, count,
+        lon: destination.longitude * radians,
+        lat: destination.latitude * radians,
         members: []
       };
     });
@@ -992,12 +1018,28 @@ dialog::backdrop { background: #00000066; }
         opacity > 0 && x > -32 && x < width + 32 && y > -32 && y < height + 32
       );
 
-      const groups = groupPins(points, width <= 540 ? 37 : 48);
+      const pinGap = width <= 540 ? 37 : 48;
+      const groups = groupPins(points, pinGap).flatMap((group) => {
+        if (view.zoom < maxZoom - 0.02 || group.members.length !== 2) return [group];
+        const [first, second] = group.members;
+        const x = (first.x + second.x) / 2;
+        const y = (first.y + second.y) / 2;
+        const gap = pinGap / 2 + 2;
+        if (x < gap || x > width - gap || y < gap || y > height - gap) return [group];
+        const angle = Math.atan2(second.y - first.y, second.x - first.x);
+        const dx = Math.cos(angle) * gap;
+        const dy = Math.sin(angle) * gap;
+        const separation = [
+          { ...first, x: x - dx, y: y - dy },
+          { ...second, x: x + dx, y: y + dy },
+        ];
+        return separation.map((anchor) => ({ anchor, members: [anchor] }));
+      });
       const visible = new Set();
       for (const { anchor, members } of groups) {
         const { pin, x, y, depth, opacity } = anchor;
         const label = members.length > 1
-          ? `${members.length} страны: ${members.map(({ pin }) => pin.name).join(', ')}`
+          ? `${members.length} · ${members.map(({ pin }) => pin.name).join(', ')}`
           : pin.name;
         if (pin.button.getAttribute('aria-label') !== label) {
           pin.button.setAttribute('aria-label', label);
@@ -1054,7 +1096,7 @@ dialog::backdrop { background: #00000066; }
 
     function openPin(pin) {
       if (suppressClick || !pin.members.length) return;
-      if (pin.members.length === 1) { showCountry(pin); return; }
+      if (pin.members.length === 1) { showDestination(pin); return; }
 
       if (view.zoom < maxZoom - 0.02) {
         animateTo({
@@ -1071,11 +1113,11 @@ dialog::backdrop { background: #00000066; }
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = member.name;
-        button.onclick = () => showCountry(member);
+        button.onclick = () => showDestination(member);
         list.append(button);
       }
       content.replaceChildren(list);
-      showDialog('Страны рядом');
+      showDialog('Места рядом');
     }
 
     pins.forEach((pin) => on(pin.button, 'click', () => openPin(pin)));
@@ -1279,8 +1321,25 @@ dialog::backdrop { background: #00000066; }
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     syncTheme();
 
+    const loadDetail = () => import('./land-detail.js').then((module) => {
+      if (events.signal.aborted) return;
+      detailedCoast = module.detailedCoast;
+      requestDraw();
+    }).catch(() => {
+      // The coarse coastline remains available if the optional detail fails to load.
+    });
+    const detailObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      loadDetail();
+    }, { rootMargin: '200px 0px' }) : null;
+    if (detailObserver) detailObserver.observe(stage);
+    else loadDetail();
+
     this.cleanup = () => {
       events.abort();
+      photoObserver?.disconnect();
+      detailObserver?.disconnect();
       resize.disconnect();
       theme.disconnect();
       cancelAnimationFrame(frame);

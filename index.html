@@ -42,6 +42,7 @@
       @keyframes page-loader-spin { to { transform: rotate(360deg); } }
     </style>
     <style>
+      .portfolio-travel-globe:not(:defined) { aspect-ratio: 1; }
       .portfolio-travel-globe {
         display: block;
         width: min(800px, 100%);
@@ -53,7 +54,6 @@
       }
     </style>
     <script type="module" crossorigin src="./assets/main-D7sURaF_.js"></script>
-    <script type="module" src="./travel-globe/globe.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/analytics-BFhs4eAG.js">
     <link rel="stylesheet" crossorigin href="./assets/analytics-BgLYzuwY.css">
   </head>
@@ -189,7 +189,9 @@
         <div class="panel-placeholder">
           <div class="concepts-masonry" aria-label="Концепты">
             <figure class="concepts-masonry__item">
-              <video width="1920" height="1080" data-autoplay autoplay muted loop playsinline preload="auto" poster="./assets/case-1-poster.webp?v=1" src="./assets/case-1-DBvBffP-.mp4?v=15" aria-label="Видео концепта"></video>
+              <video width="1920" height="1080" data-autoplay autoplay muted loop playsinline preload="none" poster="./assets/case-1-poster.webp?v=1" aria-label="Видео концепта">
+                <source data-src="./assets/case-1-DBvBffP-.mp4?v=15" type="video/mp4" />
+              </video>
             </figure>
             <figure class="concepts-masonry__item">
               <picture>
@@ -198,13 +200,15 @@
               </picture>
             </figure>
             <figure class="concepts-masonry__item">
-              <img width="2048" height="1536" src="./assets/study-2.webp?v=12" alt="Концепт финансового дашборда" loading="eager" fetchpriority="high" decoding="async" />
+              <img width="2048" height="1536" data-src="./assets/study-2.webp?v=12" alt="Концепт финансового дашборда" loading="lazy" decoding="async" />
             </figure>
             <figure class="concepts-masonry__item">
               <img width="1024" height="768" data-src="./assets/aviaseilz.gif?v=11" alt="Анимационный концепт Авиасейлз" loading="lazy" decoding="async" />
             </figure>
             <figure class="concepts-masonry__item">
-              <video width="960" height="620" data-autoplay autoplay muted loop playsinline preload="auto" poster="./assets/onboarding-poster.webp?v=1" src="./assets/onboarding-D4bNmdvc.mp4?v=12" aria-label="Видео концепта онбординга"></video>
+              <video width="960" height="620" data-autoplay autoplay muted loop playsinline preload="none" poster="./assets/onboarding-poster.webp?v=1" aria-label="Видео концепта онбординга">
+                <source data-src="./assets/onboarding-D4bNmdvc.mp4?v=12" type="video/mp4" />
+              </video>
             </figure>
             <figure class="concepts-masonry__item">
               <picture>
@@ -241,5 +245,19 @@
       <a href="https://t.me/ro_vlad" target="_blank" rel="noreferrer">Владислав Ромашин</a> © 2026
     </footer>
 
+    <script type="module">
+      const globe = document.querySelector('#travel-globe')
+      const loadGlobe = () => import('./travel-globe/globe.js')
+      if (location.hash === '#travel-globe' || !('IntersectionObserver' in window)) {
+        loadGlobe()
+      } else {
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return
+          observer.disconnect()
+          loadGlobe()
+        }, { rootMargin: '400px 0px' })
+        observer.observe(globe)
+      }
+    </script>
   </body>
 </html>
