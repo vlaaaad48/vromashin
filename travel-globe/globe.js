@@ -352,6 +352,12 @@ dialog::backdrop { background: #00000066; }
   0%, 74% { opacity: 1; }
   100% { opacity: 0; }
 }
+@media (width > 540px) {
+  :host([embedded]) .stage {
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
 @media (max-width: 540px) {
   .stage {
     width: calc(100% + 2 * var(--page-gutter, 16px));
@@ -471,6 +477,7 @@ dialog::backdrop { background: #00000066; }
     const stage = find('.stage');
     const heading = find('.travel-heading');
     const compactLayout = matchMedia('(max-width: 540px)');
+    const embedded = this.hasAttribute('embedded');
     const surface = find('.globe-surface');
     const coastline = find('.coast');
     const circles = [find('.ocean'), find('#globe-horizon circle')];
@@ -904,7 +911,9 @@ dialog::backdrop { background: #00000066; }
     const syncSize = () => {
       width = stage.clientWidth;
       height = stage.clientHeight;
-      baseRadius = Math.min(width * .45, height * .445);
+      baseRadius = embedded && !compactLayout.matches
+        ? Math.min(width, height) * .49
+        : Math.min(width * .45, height * .445);
       if (compactLayout.matches && width && height) {
         let textWidth = this.clientWidth;
         if (heading) {
