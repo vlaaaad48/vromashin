@@ -441,6 +441,8 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
 }
 dialog {
   --sheet-gutter: clamp(20px, 4vw, 32px);
+  --gallery-button-top: 7px;
+  --gallery-button-height: 56px;
   width: min(460px, calc(100% - 32px));
   max-height: min(85dvh, 780px);
   border: 0;
@@ -471,7 +473,8 @@ dialog::backdrop { background: #00000066; }
   letter-spacing: -.045em;
   font-weight: 550;
 }
-dialog:has(.gallery) .dialog-head { justify-content: center; align-items: flex-start; }
+dialog:has(.gallery) .dialog-head { display: contents; }
+dialog:has(.gallery) .dialog-head::before { content: none; }
 dialog:has(.gallery) .dialog-head h2 {
   position: absolute;
   width: 1px;
@@ -481,12 +484,17 @@ dialog:has(.gallery) .dialog-head h2 {
   white-space: nowrap;
 }
 dialog:has(.gallery) .close {
+  position: absolute;
+  z-index: 2;
+  top: var(--gallery-button-top);
+  left: 50%;
+  translate: -50% 0;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   width: auto;
-  max-width: 100%;
-  height: 56px;
+  max-width: calc(100% - 2 * var(--sheet-gutter));
+  height: var(--gallery-button-height);
   padding: 4px 16px 4px 24px;
   border-radius: 100px;
   background: #d3d5d9;
@@ -518,6 +526,9 @@ dialog:has(.gallery) .close:active svg { transform: scale(.94); }
   padding: 0 var(--sheet-gutter) var(--sheet-gutter);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+dialog:has(.gallery) .dialog-content {
+  padding-top: calc(var(--gallery-button-top) + var(--gallery-button-height) + 22px);
 }
 .gallery {
   display: grid;
@@ -576,6 +587,8 @@ dialog:not(:has(.gallery)) .close:focus-visible, .cluster-list button:focus-visi
   .travel-footer { padding-top: 8px; }
   dialog, dialog:has(.gallery) {
     --sheet-gutter: 20px;
+    --gallery-button-top: calc(15px + env(safe-area-inset-top));
+    --gallery-button-height: 48px;
     --sheet-duration: 420ms;
     --sheet-easing: cubic-bezier(.25,.65,.3,1);
     inset: 0;
@@ -638,7 +651,7 @@ dialog:not(:has(.gallery)) .close:focus-visible, .cluster-list button:focus-visi
     pointer-events: none;
   }
   dialog:has(.gallery) .close {
-    height: 48px;
+    touch-action: pan-x;
     padding: 4px 12px 4px 18px;
   }
   .dialog-content {
@@ -666,13 +679,10 @@ dialog:not(:has(.gallery)) .close:focus-visible, .cluster-list button:focus-visi
     background: color-mix(in srgb, var(--page-bg, #fff) 70%, transparent);
     backdrop-filter: blur(3px);
   }
-  dialog:has(.gallery) .dialog-head {
-    min-height: 100px;
-    padding: 7px var(--sheet-gutter) 18px;
-  }
   dialog:has(.gallery) .dialog-content {
     flex: 1;
-    padding: 56px clamp(36px, 8vw, 130px) 96px;
+    padding-inline: clamp(36px, 8vw, 130px);
+    padding-bottom: 96px;
     overflow-x: hidden;
     scrollbar-width: none;
   }
