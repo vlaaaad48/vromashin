@@ -261,10 +261,16 @@ const maxZoom = zoomStops.at(-1);
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const longitudeDelta = (value) => Math.atan2(Math.sin(value), Math.cos(value));
 
-function groupPins(points, minimumGap) {
+function groupPins(points, minimumGap, previousGroups) {
   const groups = [];
+  const previousAnchors = new Map();
+  for (const { anchor, members } of previousGroups) {
+    if (members.length > 1) previousAnchors.set(anchor.pin, previousAnchors.size);
+  }
+  const priority = (point) => previousAnchors.get(point.pin) ?? previousAnchors.size;
+  points.sort((a, b) => priority(a) - priority(b) || b.depth - a.depth);
 
-  for (const point of points.sort((a, b) => b.depth - a.depth)) {
+  for (const point of points) {
     const group = groups.find(({ anchor }) =>
       Math.hypot(anchor.x - point.x, anchor.y - point.y) < minimumGap
     );
@@ -499,6 +505,9 @@ dialog::backdrop { background: #00000066; }
   from { transform: translateY(100%); }
   to { transform: translateY(0); }
 }
+@keyframes sheet-backdrop-out {
+  to { background: transparent; }
+}
 @keyframes sheet-shadow-in {
   0%, 74% { opacity: 1; }
   100% { opacity: 0; }
@@ -555,6 +564,8 @@ dialog::backdrop { background: #00000066; }
   }
   dialog[open] { animation: sheet-in var(--sheet-duration) cubic-bezier(.25,.65,.3,1) backwards; }
   dialog[open]::before { animation: sheet-shadow-in var(--sheet-duration) linear; }
+  dialog[open][data-closing] { animation: none; }
+  dialog[open][data-closing]::backdrop { animation: sheet-backdrop-out var(--sheet-duration) ease both; }
   .dialog-head {
     position: relative;
     z-index: 1;
@@ -787,6 +798,7 @@ dialog::backdrop { background: #00000066; }
       target.addEventListener(type, listener, { ...options, signal: events.signal });
     let focusBeforeDialog;
     let previousOverflow;
+    let closingAnimation;
 
     function showDialog(title) {
       dialogTitle.textContent = title;
@@ -871,20 +883,56 @@ dialog::backdrop { background: #00000066; }
         select.value = '';
       });
     }
-    on(close, 'click', () => dialog.close());
+    function resetSheetExit() {
+      const animation = closingAnimation;
+      closingAnimation = undefined;
+      animation?.cancel();
+      dialog.removeAttribute('data-closing');
+    }
+
+    function closeDialog() {
+      if (!dialog.open || closingAnimation) return;
+      if (!compactLayout.matches || reducedMotion.matches || typeof dialog.animate !== 'function') {
+        dialog.close();
+        return;
+      }
+      const style = getComputedStyle(dialog);
+      const start = style.transform;
+      const duration = parseFloat(style.getPropertyValue('--sheet-duration'));
+      dialog.setAttribute('data-closing', '');
+      const animation = dialog.animate([{ transform: start }, { transform: 'translateY(100%)' }], {
+        duration,
+        easing: 'cubic-bezier(.7,0,.75,.35)',
+        fill: 'forwards'
+      });
+      closingAnimation = animation;
+      const finish = () => {
+        if (closingAnimation !== animation) return;
+        dialog.close();
+        resetSheetExit();
+      };
+      animation.finished.then(finish, finish);
+    }
+
+    on(close, 'click', closeDialog);
+    on(dialog, 'cancel', (event) => {
+      event.preventDefault();
+      closeDialog();
+    });
     on(dialog, 'click', (event) => {
       const gallery = content.querySelector('.gallery');
       if (desktopGallery.matches && gallery &&
           (event.target === dialog || event.target === content || event.target.matches('.gallery, .gallery-row'))) {
-        dialog.close();
+        closeDialog();
         return;
       }
       if (event.target !== dialog) return;
       const bounds = dialog.getBoundingClientRect();
       if (event.clientX < bounds.left || event.clientX > bounds.right ||
-          event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+          event.clientY < bounds.top || event.clientY > bounds.bottom) closeDialog();
     });
     on(dialog, 'close', () => {
+      resetSheetExit();
       photoObserver?.disconnect();
       document.body.style.overflow = previousOverflow;
       const target = focusBeforeDialog?.isConnected && !focusBeforeDialog.hidden ? focusBeforeDialog : select ?? stage;
@@ -908,6 +956,7 @@ dialog::backdrop { background: #00000066; }
     let detailedCoast = coast;
     let width = 0;
     let height = 0;
+    let previousGroups = [];
 
     const pins = destinations.map((destination) => {
       const button = document.createElement('button');
@@ -981,7 +1030,7 @@ dialog::backdrop { background: #00000066; }
       );
 
       const pinGap = width <= 540 ? 37 : 48;
-      const groups = groupPins(points, pinGap).flatMap((group) => {
+      const groups = groupPins(points, pinGap, previousGroups).flatMap((group) => {
         if (view.zoom < maxZoom - 0.02 || group.members.length !== 2) return [group];
         const [first, second] = group.members;
         const x = (first.x + second.x) / 2;
@@ -997,6 +1046,7 @@ dialog::backdrop { background: #00000066; }
         ];
         return separation.map((anchor) => ({ anchor, members: [anchor] }));
       });
+      previousGroups = groups;
       const visible = new Set();
       for (const { anchor, members } of groups) {
         const { pin, x, y, depth, opacity } = anchor;
@@ -1317,6 +1367,7 @@ dialog::backdrop { background: #00000066; }
       theme.disconnect();
       cancelAnimationFrame(frame);
       clearTimeout(detailTimer);
+      resetSheetExit();
       if (dialog.open) {
         dialog.close();
         document.body.style.overflow = previousOverflow;
