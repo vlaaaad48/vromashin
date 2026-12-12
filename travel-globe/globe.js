@@ -388,6 +388,10 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
 @media (hover: hover) {
   .pin:hover { z-index: 20 !important; }
 }
+@media (width > 540px) and (hover: hover) and (pointer: fine) {
+  .pin { transition: transform .2s cubic-bezier(.22,1,.36,1); }
+  .pin:hover { transform: translate(-50%, -50%) scale(1.1); }
+}
 .pin-count {
   position: absolute;
   top: -5px;
