@@ -169,6 +169,9 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
 .travel-heading p { font-size: 15px; }
 .stage {
   --globe-diameter: 0px;
+  --crop-fade-x: 0px;
+  --crop-fade-y: 0px;
+  --crop-rounding: 0;
   position: relative;
   height: clamp(320px, 51vw, 560px);
   overflow: hidden;
@@ -176,8 +179,20 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
 }
 .globe-surface, .pin-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .globe-surface {
-  -webkit-mask: url('${edgeMask}') center / var(--globe-diameter) var(--globe-diameter) no-repeat;
-  mask: url('${edgeMask}') center / var(--globe-diameter) var(--globe-diameter) no-repeat;
+  --globe-mask:
+    url('${edgeMask}') center / var(--globe-diameter) var(--globe-diameter) no-repeat,
+    linear-gradient(to right, transparent, #000 var(--crop-fade-x),
+      #000 calc(100% - var(--crop-fade-x)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--crop-fade-y),
+      #000 calc(100% - var(--crop-fade-y)), transparent),
+    radial-gradient(ellipse closest-side at center, #000 76%,
+      rgb(0 0 0 / calc(1 - .24 * var(--crop-rounding))) 86%,
+      rgb(0 0 0 / calc(1 - .82 * var(--crop-rounding))) 97%,
+      rgb(0 0 0 / calc(1 - var(--crop-rounding))) 100%);
+  -webkit-mask: var(--globe-mask);
+  mask: var(--globe-mask);
+  -webkit-mask-composite: source-in, source-in, source-in, source-over;
+  mask-composite: intersect, intersect, intersect, add;
 }
 
 .ocean-lit { stop-color: #bcbcbc; }
@@ -770,6 +785,12 @@ dialog::backdrop { background: #00000066; }
         layoutChanged = false;
         radius = nextRadius;
         stage.style.setProperty('--globe-diameter', `${radius * 2}px`);
+        // Grow the feather only on the axes where the sphere crosses the viewport.
+        const cropX = radius - width / 2;
+        const cropY = radius - height / 2;
+        stage.style.setProperty('--crop-fade-x', `${clamp(cropX, 0, Math.min(44, width * .09))}px`);
+        stage.style.setProperty('--crop-fade-y', `${clamp(cropY, 0, Math.min(44, height * .09))}px`);
+        stage.style.setProperty('--crop-rounding', clamp(Math.min(cropX, cropY) / 64, 0, 1));
         surface.setAttribute('viewBox', `0 0 ${width} ${height}`);
         for (const circle of circles) {
           circle.setAttribute('cx', width / 2);
