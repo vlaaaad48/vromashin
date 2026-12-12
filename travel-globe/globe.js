@@ -295,14 +295,12 @@ class TravelMap extends HTMLElement {
   font: inherit;
   text-align: left;
   --travel-gutter: var(--travel-content-gutter, clamp(20px, 5vw, 48px));
-  --ocean-mid: #a7a7a7;
   --globe-panel: #ebebeb;
   --globe-control: #efefef;
   --globe-muted: #5b5b5b;
   --globe-line: #1111111f;
 }
 :host([data-globe-dark]) {
-  --ocean-mid: #303030;
   --globe-panel: #202020;
   --globe-control: #292929;
   --globe-muted: #aaa;
@@ -372,7 +370,7 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
   place-items: center;
   width: 42px;
   height: 42px;
-  border: 2px solid var(--ocean-mid);
+  border: 0;
   padding: 0;
   border-radius: 50%;
   background: #e9e9e9 center / cover;
