@@ -420,6 +420,7 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
   background: var(--globe-panel);
 }
 .close svg { width: 20px; height: 20px; }
+.close-title { display: none; }
 .travel-footer {
   display: flex;
   align-items: center;
@@ -470,6 +471,48 @@ dialog::backdrop { background: #00000066; }
   letter-spacing: -.045em;
   font-weight: 550;
 }
+dialog:has(.gallery) .dialog-head { justify-content: center; align-items: flex-start; }
+dialog:has(.gallery) .dialog-head h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+dialog:has(.gallery) .close {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  max-width: 100%;
+  height: 56px;
+  padding: 4px 16px 4px 24px;
+  border-radius: 100px;
+  background: #d3d5d9;
+  color: var(--page-text, #171a20);
+  box-shadow: inset 0 1px #ffffffb3, 0 14px 36px #1111110e;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  transition: transform .42s cubic-bezier(.22,1,.36,1);
+}
+:host([data-globe-dark]) dialog:has(.gallery) .close {
+  background: var(--theme-control-bg, var(--globe-panel));
+  box-shadow: inset 0 1px #ffffff1f, 0 14px 36px #00000038;
+}
+dialog:has(.gallery) .close:active { transform: scale(.96); }
+dialog:has(.gallery) .close:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+dialog:has(.gallery) .close-title {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+dialog:has(.gallery) .close svg { flex: 0 0 20px; transition: transform .18s ease; }
+dialog:has(.gallery) .close:active svg { transform: scale(.94); }
 .dialog-content {
   min-height: 0;
   padding: 0 var(--sheet-gutter) var(--sheet-gutter);
@@ -494,7 +537,7 @@ dialog::backdrop { background: #00000066; }
 }
 .cluster-list { display: grid; gap: 8px; margin-top: 6px; }
 .cluster-list button { text-align: left; padding: 12px 16px; border-radius: 12px; background: var(--globe-panel); border: 1px solid var(--globe-line); }
-.close:focus-visible, .cluster-list button:focus-visible {
+dialog:not(:has(.gallery)) .close:focus-visible, .cluster-list button:focus-visible {
   color: var(--page-bg);
   background: var(--page-text);
 }
@@ -568,9 +611,11 @@ dialog::backdrop { background: #00000066; }
   }
   dialog[open] { animation: sheet-in var(--sheet-duration) var(--sheet-easing) backwards; }
   dialog[open]::before { animation: sheet-shadow-in var(--sheet-duration) linear; }
-  dialog[open][data-closing] { animation: none; }
+  dialog[open][data-closing], dialog[open][data-sheet-gesture] { animation: none; }
+  dialog[open][data-sheet-gesture] { transform: translateY(var(--sheet-drag-y, 0px)); }
   dialog[open][data-closing]::backdrop { animation: sheet-backdrop-out var(--sheet-duration) var(--sheet-easing) both; }
   .dialog-head {
+    touch-action: pan-x;
     position: relative;
     z-index: 1;
     padding-top: calc(15px + env(safe-area-inset-top));
@@ -578,6 +623,23 @@ dialog::backdrop { background: #00000066; }
                     max(var(--sheet-gutter), env(safe-area-inset-right));
     background: var(--page-bg);
     box-shadow: 0 7px 12px -12px #00000050;
+  }
+  .dialog-head::before {
+    content: '';
+    position: absolute;
+    top: calc(5px + env(safe-area-inset-top));
+    left: 50%;
+    width: 32px;
+    height: 4px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: var(--globe-muted);
+    opacity: .42;
+    pointer-events: none;
+  }
+  dialog:has(.gallery) .close {
+    height: 48px;
+    padding: 4px 12px 4px 18px;
   }
   .dialog-content {
     flex: 1;
@@ -605,32 +667,9 @@ dialog::backdrop { background: #00000066; }
     backdrop-filter: blur(3px);
   }
   dialog:has(.gallery) .dialog-head {
-    align-items: center;
     min-height: 100px;
-    padding: 18px 24px 18px clamp(24px, 5vw, 80px);
+    padding: 7px var(--sheet-gutter) 18px;
   }
-  dialog:has(.gallery) .dialog-head h2 {
-    font-size: clamp(28px, 4vw, 48px);
-    font-weight: 500;
-  }
-  dialog:has(.gallery) .close {
-    width: 56px;
-    height: 56px;
-    background: #d3d5d9;
-    box-shadow: inset 0 1px #ffffffb8, 0 12px 32px #11111114;
-    transition: transform .18s cubic-bezier(.22,1,.36,1);
-  }
-  :host([data-globe-dark]) dialog:has(.gallery) .close {
-    background: var(--theme-control-bg, var(--globe-panel));
-    box-shadow: inset 0 1px #ffffff1f, 0 14px 36px #00000038;
-  }
-  dialog:has(.gallery) .close:active { transform: scale(.96); }
-  dialog:has(.gallery) .close:focus-visible,
-  :host([data-globe-dark]) dialog:has(.gallery) .close:focus-visible {
-    color: var(--page-bg);
-    background: var(--page-text);
-  }
-  dialog:has(.gallery) .close svg { width: 24px; height: 24px; }
   dialog:has(.gallery) .dialog-content {
     flex: 1;
     padding: 56px clamp(36px, 8vw, 130px) 96px;
@@ -772,7 +811,7 @@ dialog::backdrop { background: #00000066; }
           <div class="sheet-panel">
             <div class="dialog-head">
               <h2 id="travel-dialog-title" tabindex="-1" autofocus></h2>
-              <button type="button" class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+              <button type="button" class="close" aria-label="Закрыть"><span class="close-title"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
             </div>
             <div class="dialog-content"></div>
           </div>
@@ -803,6 +842,8 @@ dialog::backdrop { background: #00000066; }
     const dialog = find('dialog');
     const content = find('.dialog-content');
     const dialogTitle = find('#travel-dialog-title');
+    const dialogHead = find('.dialog-head');
+    const closeTitle = find('.close-title');
     const close = find('.close');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const events = new AbortController();
@@ -811,9 +852,13 @@ dialog::backdrop { background: #00000066; }
     let focusBeforeDialog;
     let previousOverflow;
     let closingAnimation;
+    let sheetGesture;
+    let sheetReturnAnimation;
 
     function showDialog(title) {
       dialogTitle.textContent = title;
+      closeTitle.textContent = title;
+      close.setAttribute('aria-label', content.querySelector('.gallery') ? `${title} — закрыть галерею` : 'Закрыть');
       if (!dialog.open) {
         focusBeforeDialog = root.activeElement;
         previousOverflow = document.body.style.overflow;
@@ -895,6 +940,14 @@ dialog::backdrop { background: #00000066; }
         select.value = '';
       });
     }
+    function resetSheetGesture() {
+      sheetGesture = undefined;
+      sheetReturnAnimation?.cancel();
+      sheetReturnAnimation = undefined;
+      dialog.removeAttribute('data-sheet-gesture');
+      dialog.style.removeProperty('--sheet-drag-y');
+    }
+
     function resetSheetExit() {
       const animation = closingAnimation;
       closingAnimation = undefined;
@@ -913,6 +966,7 @@ dialog::backdrop { background: #00000066; }
       const duration = parseFloat(style.getPropertyValue('--sheet-duration'));
       const easing = style.getPropertyValue('--sheet-easing').trim();
       dialog.setAttribute('data-closing', '');
+      resetSheetGesture();
       const animation = dialog.animate([{ transform: start }, { transform: 'translateY(100%)' }], {
         duration,
         easing,
@@ -926,6 +980,58 @@ dialog::backdrop { background: #00000066; }
       };
       animation.finished.then(finish, finish);
     }
+
+    on(dialog, 'touchstart', (event) => {
+      if (!compactLayout.matches || closingAnimation || event.touches.length !== 1) return;
+      if (!dialogHead.contains(event.target) && (!content.contains(event.target) || content.scrollTop > 1)) return;
+      const touch = event.touches[0];
+      sheetGesture = { id: touch.identifier, x: touch.clientX, y: touch.clientY, started: event.timeStamp, distance: 0 };
+    }, { passive: true });
+
+    on(dialog, 'touchmove', (event) => {
+      const gesture = sheetGesture;
+      if (!gesture || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      if (touch.identifier !== gesture.id) return;
+      const dy = touch.clientY - gesture.y;
+      const dx = touch.clientX - gesture.x;
+      if (!gesture.dragging) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+        if (!event.cancelable || dy <= Math.abs(dx)) {
+          sheetGesture = undefined;
+          return;
+        }
+        sheetReturnAnimation?.cancel();
+        sheetReturnAnimation = undefined;
+        gesture.dragging = true;
+        dialog.setAttribute('data-sheet-gesture', '');
+      }
+      if (event.cancelable) event.preventDefault();
+      gesture.distance = Math.max(0, dy);
+      dialog.style.setProperty('--sheet-drag-y', `${gesture.distance}px`);
+    }, { passive: false });
+
+    function finishSheetDrag(event) {
+      const gesture = sheetGesture;
+      if (!gesture || !Array.from(event.changedTouches).some((touch) => touch.identifier === gesture.id)) return;
+      sheetGesture = undefined;
+      if (!gesture.dragging) return;
+      const velocity = gesture.distance / Math.max(1, event.timeStamp - gesture.started);
+      if (event.type === 'touchend' && (gesture.distance >= 100 || (gesture.distance >= 42 && velocity >= .55))) {
+        closeDialog();
+        return;
+      }
+      dialog.style.setProperty('--sheet-drag-y', '0px');
+      if (reducedMotion.matches || typeof dialog.animate !== 'function') return;
+      const animation = dialog.animate([{ transform: `translateY(${gesture.distance}px)` },
+        { transform: 'translateY(0)' }], { duration: 220, easing: 'ease-out' });
+      sheetReturnAnimation = animation;
+      animation.finished.then(() => {
+        if (sheetReturnAnimation === animation) sheetReturnAnimation = undefined;
+      }, () => {});
+    }
+    on(dialog, 'touchend', finishSheetDrag, { passive: true });
+    on(dialog, 'touchcancel', finishSheetDrag, { passive: true });
 
     on(close, 'click', closeDialog);
     on(dialog, 'cancel', (event) => {
@@ -945,6 +1051,7 @@ dialog::backdrop { background: #00000066; }
           event.clientY < bounds.top || event.clientY > bounds.bottom) closeDialog();
     });
     on(dialog, 'close', () => {
+      resetSheetGesture();
       resetSheetExit();
       photoObserver?.disconnect();
       document.body.style.overflow = previousOverflow;
@@ -1387,6 +1494,7 @@ dialog::backdrop { background: #00000066; }
       photoObserver?.disconnect();
       detailObserver?.disconnect();
       resize.disconnect();
+      resetSheetGesture();
       theme.disconnect();
       cancelAnimationFrame(frame);
       clearTimeout(detailTimer);
