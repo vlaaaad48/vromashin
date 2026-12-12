@@ -183,12 +183,16 @@ class TravelMap extends HTMLElement {
   min-width: 0;
   color: var(--page-text, #171a20);
   font: inherit;
+  --ocean-mid: #a7a7a7;
+  --globe-glow: #8a8a8a;
   --globe-panel: #ebebeb;
   --globe-control: #efefef;
   --globe-muted: #5b5b5b;
   --globe-line: #1111111f;
 }
 :host([data-globe-dark]) {
+  --ocean-mid: #303030;
+  --globe-glow: #adadad;
   --globe-panel: #202020;
   --globe-control: #292929;
   --globe-muted: #aaa;
@@ -214,12 +218,38 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
 .travel-heading p, .travel-hint { color: var(--globe-muted); margin: 10px 0 0; }
 .travel-heading p { font-size: 15px; }
 .stage {
+  --globe-radius: 0px;
+  --globe-feather: clamp(9px, 2.8vw, 16px);
   position: relative;
   height: clamp(320px, 51vw, 560px);
   overflow: hidden;
   isolation: isolate;
 }
+/* Keep the halo and feathered silhouette on the surface layer so pins stay sharp. */
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center,
+    transparent calc(var(--globe-radius) - 15px),
+    color-mix(in srgb, var(--globe-glow) 35%, transparent) calc(var(--globe-radius) - 3px),
+    color-mix(in srgb, var(--globe-glow) 18%, transparent) calc(var(--globe-radius) + 6px),
+    transparent calc(var(--globe-radius) + 22px));
+  --halo-direction: linear-gradient(147deg, #000 22%, #000b 49%, #0003 77%);
+  -webkit-mask-image: var(--halo-direction);
+  mask-image: var(--halo-direction);
+}
 .globe-surface, .pin-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.globe-surface {
+  --feather-mask: radial-gradient(circle var(--globe-radius) at center,
+    #000 calc(100% - var(--globe-feather)),
+    #000d calc(100% - var(--globe-feather) * .63),
+    #0004 calc(100% - var(--globe-feather) * .17),
+    transparent 100%);
+  -webkit-mask-image: var(--feather-mask);
+  mask-image: var(--feather-mask);
+}
 
 .ocean-lit { stop-color: #bcbcbc; }
 .ocean-shadow { stop-color: #929292; }
@@ -250,7 +280,7 @@ button:focus, select:focus, .stage:focus, .dialog-head h2:focus, .dialog-content
   place-items: center;
   width: 42px;
   height: 42px;
-  border: 2px solid var(--page-bg);
+  border: 2px solid var(--ocean-mid);
   padding: 0;
   border-radius: 50%;
   box-shadow: 0 3px 12px #0000004a;
@@ -637,6 +667,7 @@ dialog::backdrop { background: #00000066; }
         layoutChanged = false;
         radius = nextRadius;
         touch.style.setProperty('--diameter', `${radius * 2}px`);
+        stage.style.setProperty('--globe-radius', `${radius}px`);
         surface.setAttribute('viewBox', `0 0 ${width} ${height}`);
         for (const circle of circles) {
           circle.setAttribute('cx', width / 2);
