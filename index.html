@@ -14,17 +14,20 @@
       (() => {
         const platform = [navigator.userAgentData?.platform, navigator.platform, navigator.userAgent].filter(Boolean).join(' ')
         if (/(Windows|Win32|Win64|WOW64)/i.test(platform)) document.documentElement.classList.add('is-windows')
-        if (window.location.pathname.endsWith('/index.html')) {
-          window.location.replace(window.location.pathname.slice(0, -'index.html'.length) || '/')
+        if (location.pathname.endsWith('/index.html')) {
+          location.replace((location.pathname.slice(0, -'index.html'.length) || '/') + location.search + location.hash)
           return
         }
+        const globeLink = location.hash === '#travel-globe' || new URLSearchParams(location.search).get('view') === 'globe'
+        if (globeLink) document.documentElement.dataset.globeLink = ''
         const theme = localStorage.getItem('portfolio-theme-v2') || 'dark'
         document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark'
         try {
           if (sessionStorage.getItem('portfolio-skip-page-loader') === 'true') {
             document.documentElement.dataset.skipPageLoader = 'true'
           }
-          if (sessionStorage.getItem('portfolio-home-scroll-y') !== null) {
+          if (globeLink) sessionStorage.removeItem('portfolio-home-scroll-y')
+          else if (sessionStorage.getItem('portfolio-home-scroll-y') !== null) {
             document.documentElement.dataset.restoreHomeScroll = 'true'
           }
         } catch {}
@@ -51,6 +54,12 @@
         --page-gutter: 16px;
         --travel-content-gutter: 0px;
         --travel-heading-top: 0px;
+      }
+      html[data-globe-link] .portfolio-travel-globe {
+        --globe-link-inset: 72px;
+        scroll-margin-top: var(--globe-link-inset);
+        min-height: calc(100vh - var(--globe-link-inset));
+        min-height: calc(100lvh - var(--globe-link-inset));
       }
     </style>
     <script type="module" crossorigin src="./assets/main-D7sURaF_.js"></script>
@@ -251,7 +260,10 @@
       const globe = document.querySelector('#travel-globe')
       globe.addEventListener('travel-pin-view', () => trackGoal('travel_pin_view'), { once: true })
       const loadGlobe = () => import('./travel-globe/globe.js')
-      if (location.hash === '#travel-globe' || !('IntersectionObserver' in window)) {
+      if (document.documentElement.hasAttribute('data-globe-link')) {
+        requestAnimationFrame(() => globe.scrollIntoView({ block: 'start', behavior: 'instant' }))
+        loadGlobe()
+      } else if (!('IntersectionObserver' in window)) {
         loadGlobe()
       } else {
         const observer = new IntersectionObserver(([entry]) => {
