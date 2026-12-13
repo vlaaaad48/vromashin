@@ -473,66 +473,68 @@ dialog::backdrop { background: #00000066; }
   letter-spacing: -.045em;
   font-weight: 550;
 }
-dialog:has(.gallery) .dialog-head { display: contents; }
-dialog:has(.gallery) .dialog-head::before { content: none; }
-dialog:has(.gallery) .dialog-head h2 {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-dialog:has(.gallery) .close {
-  position: absolute;
-  z-index: 2;
-  top: var(--gallery-button-top);
-  left: 50%;
-  translate: -50% 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  width: auto;
-  max-width: calc(100% - 2 * var(--sheet-gutter));
-  height: var(--gallery-button-height);
-  padding: 4px 16px 4px 24px;
-  border-radius: 100px;
-  background: #d3d5d9;
-  color: var(--page-text, #171a20);
-  box-shadow: inset 0 1px #ffffffb3, 0 14px 36px #1111110e;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.25;
-  letter-spacing: -.025em;
-  transition: transform .42s cubic-bezier(.22,1,.36,1);
-}
-:host([data-globe-dark]) dialog:has(.gallery) .close {
-  background: var(--theme-control-bg, var(--globe-panel));
-  box-shadow: inset 0 1px #ffffff1f, 0 14px 36px #00000038;
-}
-dialog:has(.gallery) .close:active { transform: scale(.96); }
-dialog:has(.gallery) .close:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-dialog:has(.gallery) .close-title {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-dialog:has(.gallery) .close svg {
-  flex: 0 0 20px;
-  translate: 0 2px;
-  transition: transform .18s ease;
-}
-dialog:has(.gallery) .close:active svg { transform: scale(.94); }
 .dialog-content {
   min-height: 0;
   padding: 0 var(--sheet-gutter) var(--sheet-gutter);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-dialog:has(.gallery) .dialog-content {
-  padding-top: calc(var(--gallery-button-top) + var(--gallery-button-height) + 22px);
+@media (width > 540px) {
+  dialog:has(.gallery) .dialog-head { display: contents; }
+  dialog:has(.gallery) .dialog-head::before { content: none; }
+  dialog:has(.gallery) .dialog-head h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  dialog:has(.gallery) .close {
+    position: absolute;
+    z-index: 2;
+    top: var(--gallery-button-top);
+    left: 50%;
+    translate: -50% 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: auto;
+    max-width: calc(100% - 2 * var(--sheet-gutter));
+    height: var(--gallery-button-height);
+    padding: 4px 16px 4px 24px;
+    border-radius: 100px;
+    background: #d3d5d9;
+    color: var(--page-text, #171a20);
+    box-shadow: inset 0 1px #ffffffb3, 0 14px 36px #1111110e;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: -.025em;
+    transition: transform .42s cubic-bezier(.22,1,.36,1);
+  }
+  :host([data-globe-dark]) dialog:has(.gallery) .close {
+    background: var(--theme-control-bg, var(--globe-panel));
+    box-shadow: inset 0 1px #ffffff1f, 0 14px 36px #00000038;
+  }
+  dialog:has(.gallery) .close:active { transform: scale(.96); }
+  dialog:has(.gallery) .close:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  dialog:has(.gallery) .close-title {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  dialog:has(.gallery) .close svg {
+    flex: 0 0 20px;
+    translate: 0 2px;
+    transition: transform .18s ease;
+  }
+  dialog:has(.gallery) .close:active svg { transform: scale(.94); }
+  dialog:has(.gallery) .dialog-content {
+    padding-top: calc(var(--gallery-button-top) + var(--gallery-button-height) + 22px);
+  }
 }
 .gallery {
   display: grid;
@@ -591,8 +593,6 @@ dialog:not(:has(.gallery)) .close:focus-visible, .cluster-list button:focus-visi
   .travel-footer { padding-top: 8px; }
   dialog, dialog:has(.gallery) {
     --sheet-gutter: 20px;
-    --gallery-button-top: calc(15px + env(safe-area-inset-top));
-    --gallery-button-height: 48px;
     --sheet-duration: 420ms;
     --sheet-easing: cubic-bezier(.25,.65,.3,1);
     inset: 0;
@@ -654,9 +654,9 @@ dialog:not(:has(.gallery)) .close:focus-visible, .cluster-list button:focus-visi
     opacity: .42;
     pointer-events: none;
   }
-  dialog:has(.gallery) .close {
-    touch-action: pan-x;
-    padding: 4px 12px 4px 18px;
+  .close:focus-visible {
+    color: var(--page-bg);
+    background: var(--page-text);
   }
   .dialog-content {
     flex: 1;
@@ -869,10 +869,17 @@ dialog:not(:has(.gallery)) .close:focus-visible, .cluster-list button:focus-visi
     let sheetGesture;
     let sheetReturnAnimation;
 
+    function syncCloseLabel() {
+      const labeled = !compactLayout.matches && content.querySelector('.gallery');
+      close.setAttribute('aria-label', labeled ? `${closeTitle.textContent} — закрыть галерею` : 'Закрыть');
+    }
+
+    on(compactLayout, 'change', syncCloseLabel);
+
     function showDialog(title) {
       dialogTitle.textContent = title;
       closeTitle.textContent = title;
-      close.setAttribute('aria-label', content.querySelector('.gallery') ? `${title} — закрыть галерею` : 'Закрыть');
+      syncCloseLabel();
       if (!dialog.open) {
         focusBeforeDialog = root.activeElement;
         previousOverflow = document.body.style.overflow;
