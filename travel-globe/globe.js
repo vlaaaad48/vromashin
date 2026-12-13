@@ -528,7 +528,6 @@ dialog::backdrop { background: #00000066; }
   }
   dialog:has(.gallery) .close svg {
     flex: 0 0 20px;
-    translate: 0 2px;
     transition: transform .18s ease;
   }
   dialog:has(.gallery) .close:active svg { transform: scale(.94); }
